@@ -1861,13 +1861,16 @@ const feeds = [
 ];
 
 // Keep the latest successful RSS result in this browser for 24 hours.
-const NEWS_CACHE_KEY = 'usaStaffingTools_latestNews_v1';
+const NEWS_CACHE_KEY = 'usaStaffingTools_latestNews_v2';
 const NEWS_CACHE_TTL = 24 * 60 * 60 * 1000;
 
 function readCachedNews() {
   try {
     const cached = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
-    if (cached && Array.isArray(cached.news) && cached.news.length) return cached;
+    if (cached && Array.isArray(cached.news) && cached.news.length) {
+      const savedAt = Number(cached.savedAt);
+      return { ...cached, savedAt: Number.isFinite(savedAt) ? savedAt : 0 };
+    }
   } catch (error) {
     console.warn('Could not read cached news:', error);
   }
@@ -1889,68 +1892,124 @@ function saveCachedNews(news) {
 
 fetchInitialNews();
 
+// Use a short timeout so a blocked RSS provider cannot leave the spinner running forever.
+function fetchWithTimeout(url, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { signal: controller.signal, cache: 'no-store' })
+    .finally(() => clearTimeout(timer));
+}
+
+async function fetchOneFeed(feed) {
+  // RSS2JSON returns browser-readable JSON and avoids direct cross-origin RSS restrictions.
+  try {
+    const apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' +
+      encodeURIComponent(feed) + '&_=' + Date.now();
+    const response = await fetchWithTimeout(apiUrl);
+    if (!response.ok) throw new Error('RSS converter HTTP ' + response.status);
+    const data = await response.json();
+    if (data.status === 'ok' && Array.isArray(data.items)) {
+      const { flag, src } = detect(feed);
+      return data.items.slice(0, 2).map(item => ({
+        title: (item.title || '').trim(),
+        link: item.link || '#',
+        desc: (item.description || item.content || '').replace(/<[^>]*>/g, '').trim().slice(0, 150),
+        date: item.pubDate || '',
+        flag, src
+      })).filter(item => item.title);
+    }
+  } catch (error) {
+    console.warn('RSS2JSON unavailable for feed:', feed, error);
+  }
+
+  // Secondary proxy fallback if the JSON converter is unavailable.
+  try {
+    const proxyUrl = 'https://api.allorigins.win/raw?url=' +
+      encodeURIComponent(feed) + '&_=' + Date.now();
+    const response = await fetchWithTimeout(proxyUrl);
+    if (!response.ok) throw new Error('RSS proxy HTTP ' + response.status);
+    const xmlText = await response.text();
+    const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+    if (xml.querySelector('parsererror')) throw new Error('Invalid RSS/XML response');
+    const { flag, src } = detect(feed);
+    return Array.from(xml.querySelectorAll('item, entry')).slice(0, 2).map(item => {
+      const title = item.querySelector('title')?.textContent?.trim() || '';
+      const linkNode = item.querySelector('link');
+      const link = linkNode?.textContent?.trim() || linkNode?.getAttribute('href') || '#';
+      const desc = (item.querySelector('description, summary, content')?.textContent || '')
+        .replace(/<[^>]*>/g, '').trim().slice(0, 150);
+      const date = item.querySelector('pubDate, published, updated')?.textContent || '';
+      return { title, link, desc, date, flag, src };
+    }).filter(item => item.title);
+  } catch (error) {
+    console.warn('RSS proxy unavailable for feed:', feed, error);
+    return [];
+  }
+}
+
 async function fetchInitialNews() {
   const cached = readCachedNews();
-  const cacheIsFresh = cached && cached.savedAt &&
-    (Date.now() - cached.savedAt < NEWS_CACHE_TTL);
+  const now = Date.now();
+  const cacheAge = cached && cached.savedAt > 0 ? now - cached.savedAt : Infinity;
+  const cacheIsFresh = cacheAge >= 0 && cacheAge < NEWS_CACHE_TTL;
 
-  // Render saved news immediately so returning visitors never see the loader.
+  // Show the last saved headlines immediately, but never let an expired cache
+  // prevent a new RSS request.
   if (cached) {
     currentNewsBatch = cached.news;
     displayNews(currentNewsBatch);
     startAutoScroll();
   }
 
-  // A fresh cache is used as-is. Check RSS again only after 24 hours.
   if (cacheIsFresh) return;
 
   try {
     const latestNews = await fetchNewsFromFeeds();
-    // Do not replace good cached content with an empty/failed feed response.
     if (latestNews.length) {
+      // A successful refresh replaces the previous headlines and resets the
+      // 24-hour timer from the moment the new feed results are saved.
       currentNewsBatch = latestNews;
       saveCachedNews(latestNews);
       displayNews(latestNews);
+      currentPosition = 0;
       startAutoScroll();
     } else if (!cached) {
-      displayFallback();
-      startAutoScroll();
+      showNewsUnavailable();
+    } else {
+      console.warn('No fresh RSS headlines returned; keeping the previous cached headlines.');
     }
   } catch (error) {
     console.warn('Latest news refresh failed:', error);
-    // Keep showing the last saved news when RSS/proxy is temporarily unavailable.
-    if (!cached) displayFallback();
-    startAutoScroll();
+    if (!cached) showNewsUnavailable();
   }
 }
 
 async function fetchNewsFromFeeds() {
-  const proxy = 'https://api.allorigins.win/raw?url=';
-  const all = [];
+  // Query feeds in parallel; one slow or blocked publisher will not block the others.
+  const results = await Promise.allSettled(feeds.map(feed => fetchOneFeed(feed)));
+  const all = results
+    .filter(result => result.status === 'fulfilled')
+    .flatMap(result => result.value || []);
+  const unique = [];
+  const seen = new Set();
+  all.forEach(item => {
+    const key = item.title.toLowerCase();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      unique.push(item);
+    }
+  });
+  return shuffle(unique).slice(0, 12);
+}
 
-  for (const feed of feeds) {
-    try {
-      const res = await fetch(proxy + encodeURIComponent(feed));
-      const text = await res.text();
-      const xml = new DOMParser().parseFromString(text, 'text/xml');
-      const items = xml.querySelectorAll('item, entry');
-
-      items.forEach((it, i) => {
-        if (i >= 2) return;
-        const title = it.querySelector('title')?.textContent.trim() || '';
-        let link = it.querySelector('link')?.textContent.trim() || '#';
-        if (link === '#') link = it.querySelector('link')?.getAttribute('href') || '#';
-        const desc = (it.querySelector('description')?.textContent || '').replace(/<[^>]+>/g, '').substring(0, 100);
-        const date = it.querySelector('pubDate')?.textContent || '';
-        const { flag, src } = detect(feed);
-        all.push({ title, link, desc, date, flag, src });
-      });
-    } catch {}
-  }
-
-  // An empty array means no feed returned usable stories; callers can retain
-  // the previously cached headlines instead of replacing them with made-up news.
-  return all.length ? shuffle(all).slice(0, 8) : [];
+function showNewsUnavailable() {
+  if (initialLoading) initialLoading.style.display = 'none';
+  newsContainer.innerHTML = `
+    <div style="padding:18px;text-align:center;color:var(--dark-color);font-size:.82rem;">
+      <div style="font-weight:600;margin-bottom:6px;">Latest news is temporarily unavailable</div>
+      <div style="opacity:.75;">Please check your connection and try again later.</div>
+    </div>`;
+  stopAutoScroll();
 }
 
 function detect(u){
@@ -1992,7 +2051,7 @@ function startAutoScroll(){
     const half = newsContainer.scrollHeight/2;
     if(Math.abs(currentPosition)>=half){currentPosition=0;}
     newsContainer.style.transform=`translateY(${currentPosition}px)`;
-    if(Math.abs(currentPosition)>half-150 && !isLoadingMore) fetchMore();
+
   },16);
 }
 
@@ -2033,10 +2092,7 @@ function appendNews(n){
   newsContainer.innerHTML=html+html;
 }
 
-function displayFallback(){
-  initialLoading.style.display='none';
-  displayNews([{title:"Fallback News Loaded",desc:"Unable to load live feed",flag:"🌍",src:"Backup",date:new Date()}]);
-}
+function displayFallback(){ showNewsUnavailable(); }
 </script>
 
 <style>
