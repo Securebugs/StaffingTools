@@ -443,6 +443,63 @@
             padding: 10px;
             color: var(--primary-color);
         }
+
+        /* Animated welcome state shown whenever a fresh chat is opened. */
+        #services-popup .AI-welcome {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px auto 14px;
+            padding: 14px 16px;
+            max-width: 520px;
+            border: 1px solid rgba(67, 97, 238, .22);
+            border-radius: 14px;
+            background: linear-gradient(120deg, rgba(67,97,238,.09), rgba(58,12,163,.05));
+            animation: aiWelcomeIn .65s ease both;
+        }
+        #services-popup .AI-welcome-orb {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            box-shadow: 0 0 0 0 rgba(67,97,238,.35);
+            animation: aiOrbPulse 1.8s ease-in-out infinite;
+        }
+        #services-popup .AI-welcome-copy { line-height: 1.45; }
+        #services-popup .AI-welcome-title { font-weight: 700; margin-bottom: 2px; }
+        #services-popup .AI-welcome-dots { display: inline-flex; gap: 4px; margin-left: 5px; }
+        #services-popup .AI-welcome-dots span {
+            width: 5px; height: 5px; border-radius: 50%;
+            background: #4361ee; animation: aiDotBounce 1s ease-in-out infinite;
+        }
+        #services-popup .AI-welcome-dots span:nth-child(2) { animation-delay: .15s; }
+        #services-popup .AI-welcome-dots span:nth-child(3) { animation-delay: .3s; }
+        @keyframes aiWelcomeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes aiOrbPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(67,97,238,.30); transform: scale(1); }
+            50% { box-shadow: 0 0 0 9px rgba(67,97,238,0); transform: scale(1.06); }
+        }
+        @keyframes aiDotBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: .55; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+        #services-popup .AICopyIcon {
+            border: 0;
+            background: transparent;
+            padding: 5px 7px;
+            border-radius: 6px;
+            font-size: 14px;
+            z-index: 2;
+        }
+        #services-popup .AICopyIcon:hover { color: #4361ee; background: rgba(67,97,238,.10); }
+        [data-theme="dark"] #services-popup .AI-welcome {
+            background: linear-gradient(120deg, rgba(67,97,238,.18), rgba(58,12,163,.12));
+            border-color: #45406f;
+        }
         
         /* Documentation Styles */
         .documentation-content {
@@ -1782,6 +1839,105 @@
             opacity: 1;
         }
 
+
+        /* AI Chat rich output: responsive tables, copy controls and downloadable images. */
+        #services-popup .AI-table-wrap {
+            margin: 12px 0;
+            border: 1px solid rgba(100, 116, 139, .28);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--card-bg, #fff);
+        }
+        #services-popup .AI-table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 10px;
+            background: rgba(67, 97, 238, .08);
+            font-size: 12px;
+            font-weight: 700;
+        }
+        #services-popup .AI-table-copy,
+        #services-popup .AI-image-download {
+            border: 0;
+            border-radius: 7px;
+            padding: 6px 10px;
+            color: #fff;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #services-popup .AI-table-copy:disabled,
+        #services-popup .AI-image-download:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+        #services-popup .AI-table-wrap .table-responsive {
+            margin: 0;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        #services-popup .AI-table-wrap table {
+            margin: 0;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        #services-popup .AI-table-wrap th,
+        #services-popup .AI-table-wrap td {
+            padding: 8px 10px;
+            vertical-align: top;
+            border: 1px solid rgba(100, 116, 139, .22);
+        }
+        #services-popup .AI-table-wrap th {
+            background: rgba(67, 97, 238, .10);
+            font-weight: 700;
+        }
+        #services-popup .AI-generated-image-card {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 9px;
+            max-width: min(100%, 620px);
+            margin: 10px 0 14px;
+            padding: 9px;
+            border: 1px solid rgba(100, 116, 139, .25);
+            border-radius: 12px;
+            background: var(--card-bg, #fff);
+            box-shadow: 0 5px 18px rgba(0,0,0,.08);
+        }
+        #services-popup .AI-generated-image {
+            display: block;
+            max-width: 100%;
+            max-height: 520px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        #services-popup .AI-generated-image-actions {
+            display: flex;
+            justify-content: flex-end;
+            width: 100%;
+        }
+        [data-theme="dark"] #services-popup .AI-table-wrap,
+        [data-theme="dark"] #services-popup .AI-generated-image-card {
+            background: #242424;
+            border-color: #444;
+        }
+        [data-theme="dark"] #services-popup .AI-table-toolbar,
+        [data-theme="dark"] #services-popup .AI-table-wrap th {
+            background: rgba(67, 97, 238, .20);
+            color: #f5f5f5;
+        }
+        [data-theme="dark"] #services-popup .AI-table-wrap th,
+        [data-theme="dark"] #services-popup .AI-table-wrap td {
+            border-color: #444;
+            color: #f1f1f1;
+        }
+
 </style>
 </head>
 <body>
@@ -1991,7 +2147,8 @@
                     </div>
                     <!-- Loading Icon -->
                     <div id="AILoading" class="AILoading" style="display: none;">
-                        <i class="fas fa-spinner fa-spin"></i>
+                        <i class="fas fa-circle-notch fa-spin"></i> Assistant is thinking
+                        <span class="AI-welcome-dots"><span></span><span></span><span></span></span>
                     </div>
                 </div>
             </div>
@@ -2620,167 +2777,365 @@
             const chatBox = document.getElementById('AIChatBox');
             const loadingIcon = document.getElementById('AILoading');
 
-            // Enable input and button
+            // Paste your OpenRouter API key below before using this single-file version.
+            // Warning: a key embedded in browser HTML is visible to anyone who can inspect the page.
+            const OPENROUTER_API_KEY = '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';
+            const OPENROUTER_CHAT_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+            // Opening the AI Chat starts a fresh conversation and a fresh animated welcome.
+            chatBox.innerHTML = '';
+            const welcome = document.createElement('div');
+            welcome.className = 'AI-welcome';
+            welcome.innerHTML = '<div class="AI-welcome-orb" aria-hidden="true"></div>' +
+                '<div class="AI-welcome-copy"><div class="AI-welcome-title">US Staffing Tool Chatbot</div>' +
+                '<div>Welcome! Ask me about recruiting, sourcing, Boolean strings, job descriptions, resumes, and candidate submissions.' +
+                '<span class="AI-welcome-dots" aria-label="Ready"><span></span><span></span><span></span></span></div></div>';
+            chatBox.appendChild(welcome);
+
+            const conversation = [{
+                role: 'system',
+                content: [
+                    'You are the US Staffing Tool Chatbot, an AI assistant built for the US staffing and recruitment workflow.',
+                    'You were created by Nandan Thakur.',
+                    'If someone asks your name, introduce yourself as: "I am the US Staffing Tool Chatbot, created by Nandan Thakur."',
+                    'Do not identify yourself as Nemotron, NVIDIA, or any underlying model/provider. The underlying model is only the engine powering this chatbot.',
+                    'Help with US staffing, recruitment, candidate sourcing, Boolean search strings, job descriptions, resumes, submissions, client communication, and general questions.',
+                    'This chatbot is TEXT-ONLY. Image creation, image editing, image generation, video creation, and video generation are disabled. Never call, request, enable, or attempt any image/video generation tool or API. If a user asks for an image or video to be created, politely explain that this portal supports text responses only.',
+                    'When presenting structured comparisons or datasets, use a Markdown table with a header row and separator row. Keep table cells concise.',
+                    'Be professional, accurate, concise, and helpful. Never claim to be a human.'
+                ].join(' ')
+            }];
+
             userInput.disabled = false;
             sendButton.disabled = false;
 
-            // Clear existing event listeners
+            // Avoid duplicate listeners when the popup is opened more than once.
             const newSendButton = sendButton.cloneNode(true);
             sendButton.parentNode.replaceChild(newSendButton, sendButton);
-            
             const newUserInput = userInput.cloneNode(true);
             userInput.parentNode.replaceChild(newUserInput, userInput);
 
-            // Add event listeners
             document.getElementById('AISendButton').addEventListener('click', sendMessage);
-            document.getElementById('AIUserInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
+            document.getElementById('AIUserInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
                     sendMessage();
                 }
             });
 
-            function sendMessage() {
-                const userInput = document.getElementById('AIUserInput');
-                const chatBox = document.getElementById('AIChatBox');
-                const sendButton = document.getElementById('AISendButton');
-                const loadingIcon = document.getElementById('AILoading');
+            async function copyRichContent(element, plainText) {
+                const clone = element.cloneNode(true);
+                clone.querySelectorAll('.AICopyIcon, .AI-table-toolbar').forEach(node => node.remove());
 
-                if (userInput.value.trim() === '') return;
-
-                // Disable input and button
-                userInput.disabled = true;
-                sendButton.disabled = true;
-
-                // Show loading icon
-                loadingIcon.style.display = 'block';
-
-                // Display user's message
-                const userMessage = document.createElement('div');
-                userMessage.classList.add('AIMessage', 'AIUserMessage');
-                userMessage.textContent = userInput.value;
-                chatBox.appendChild(userMessage);
-
-                // Clear input
-                const question = userInput.value;
-                userInput.value = '';
-
-                // Scroll to bottom
-                chatBox.scrollTop = chatBox.scrollHeight;
-
-                // Send question to Gemini AI
-                fetchGeminiResponse(question)
-                    .then(response => {
-                        // Parse rich text and convert to HTML
-                        const formattedResponse = parseRichText(response);
-
-                        // Display AI's response
-                        const botMessage = document.createElement('div');
-                        botMessage.classList.add('AIMessage', 'AIBotMessage');
-                        botMessage.innerHTML = formattedResponse;
-
-                        // Add copy icon
-                        const copyIcon = document.createElement('i');
-                        copyIcon.className = 'fas fa-copy AICopyIcon';
-                        copyIcon.onclick = () => {
-                            // Copy the entire bot message to clipboard
-                            const range = document.createRange();
-                            range.selectNodeContents(botMessage);
-                            const selection = window.getSelection();
-                            selection.removeAllRanges();
-                            selection.addRange(range);
-                            document.execCommand('copy');
-                            selection.removeAllRanges();
-                            alert('Copied to clipboard!');
-                        };
-
-                        botMessage.appendChild(copyIcon);
-                        chatBox.appendChild(botMessage);
-
-                        // Scroll to bottom
-                        chatBox.scrollTop = chatBox.scrollHeight;
-                    })
-                    .catch(error => {
-                        console.error('Error:', error);
-                    })
-                    .finally(() => {
-                        // Hide loading icon and re-enable input and button
-                        loadingIcon.style.display = 'none';
-                        userInput.disabled = false;
-                        sendButton.disabled = false;
+                // Inline table styles so borders, spacing and header emphasis survive pasting.
+                clone.querySelectorAll('table').forEach(table => {
+                    table.setAttribute('border', '1');
+                    table.style.borderCollapse = 'collapse';
+                    table.style.width = '100%';
+                    table.style.fontFamily = 'Arial, sans-serif';
+                    table.querySelectorAll('th, td').forEach(cell => {
+                        cell.style.border = '1px solid #9ca3af';
+                        cell.style.padding = '7px 9px';
+                        cell.style.textAlign = 'left';
+                        cell.style.verticalAlign = 'top';
                     });
-            }
-
-            function parseRichText(response) {
-                // Replace **bold** with <strong>bold</strong>
-                response = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-                // Replace *italic* with <em>italic</em>
-                response = response.replace(/\*(.*?)\*/g, '<em>$1</em>');
-
-                // Replace _underline_ with <u>underline</u>
-                response = response.replace(/_(.*?)_/g, '<u>$1</u>');
-
-                // Replace bullet points with <ul> and <li>
-                response = response.replace(/(\n\s*-\s+.*)+/g, (match) => {
-                    const items = match.split('\n').filter(line => line.trim() !== '');
-                    const listItems = items.map(item => `<li>${item.replace('- ', '').trim()}</li>`).join('');
-                    return `<ul>${listItems}</ul>`;
+                    table.querySelectorAll('th').forEach(cell => {
+                        cell.style.backgroundColor = '#e8edff';
+                        cell.style.fontWeight = '700';
+                    });
                 });
 
-                // Replace numbered lists with <ol> and <li>
-                response = response.replace(/(\n\s*\d+\.\s+.*)+/g, (match) => {
-                    const items = match.split('\n').filter(line => line.trim() !== '');
-                    const listItems = items.map(item => `<li>${item.replace(/^\d+\.\s*/, '').trim()}</li>`).join('');
-                    return `<ol>${listItems}</ol>`;
-                });
-
-                // Replace paragraphs with <p>
-                response = response.replace(/(\n\n)/g, '</p><p>');
-                response = `<p>${response}</p>`;
-
-                // Replace titles with <h3>
-                response = response.replace(/(\n#\s+.*)/g, (match) => {
-                    return `<h3>${match.replace('#', '').trim()}</h3>`;
-                });
-
-                // Check if the message contains a table
-                if (response.includes('|')) {
-                    const tableRegex = /(\|.*\|(\n\|.*\|)+)/g;
-                    const tableMatches = response.match(tableRegex);
-                    if (tableMatches) {
-                        const tableBlock = tableMatches[0];
-                        const rows = tableBlock.split('\n').filter(row => row.trim() !== '');
-                        const tableHTML = `<table class="table table-bordered table-striped">${rows
-                            .map((row) => {
-                                const cells = row.split('|').filter((cell) => cell.trim() !== '');
-                                return `<tr>${cells.map((cell) => `<td>${cell.trim()}</td>`).join('')}</tr>`;
+                const htmlPayload = '<!doctype html><html><body>' + clone.innerHTML + '</body></html>';
+                try {
+                    if (navigator.clipboard && window.ClipboardItem) {
+                        await navigator.clipboard.write([
+                            new ClipboardItem({
+                                'text/html': new Blob([htmlPayload], { type: 'text/html' }),
+                                'text/plain': new Blob([plainText], { type: 'text/plain' })
                             })
-                            .join('')}</table>`;
-                        response = response.replace(tableRegex, tableHTML);
+                        ]);
+                        return true;
                     }
+                } catch (err) {
+                    console.warn('Rich clipboard write unavailable; using browser copy fallback.', err);
                 }
 
-                return response;
+                // Selection-based fallback preserves rendered table structure in most browsers.
+                const range = document.createRange();
+                range.selectNodeContents(clone);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                const copied = document.execCommand('copy');
+                selection.removeAllRanges();
+                if (copied) return true;
+
+                // Last fallback: at least copy readable tabular/plain content.
+                const temp = document.createElement('textarea');
+                temp.value = plainText;
+                document.body.appendChild(temp);
+                temp.select();
+                const plainCopied = document.execCommand('copy');
+                temp.remove();
+                return plainCopied;
             }
 
-            async function fetchGeminiResponse(question) {
-                const apiKey = 'AIzaSyBBNlnMeK1nX7m-WCum4PALM9bEpZXmKKQ';
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+            function plainTextFromElement(element) {
+                const clone = element.cloneNode(true);
+                clone.querySelectorAll('.AICopyIcon, .AI-table-toolbar').forEach(node => node.remove());
+                clone.querySelectorAll('table').forEach(table => {
+                    const lines = Array.from(table.rows).map(row =>
+                        Array.from(row.cells).map(cell => cell.innerText.replace(/\s+/g, ' ').trim()).join('\t')
+                    );
+                    table.replaceWith(document.createTextNode('\n' + lines.join('\n') + '\n'));
+                });
+                return clone.innerText || clone.textContent || '';
+            }
 
-                const response = await fetch(url, {
+            function appendMessage(className, text, allowCopy = false) {
+                const message = document.createElement('div');
+                message.classList.add('AIMessage', className);
+                message.innerHTML = parseRichText(text);
+
+                // Copy table as both rich HTML (for formatted pasting) and plain TSV.
+                message.querySelectorAll('.AI-table-copy').forEach(copyButton => {
+                    copyButton.addEventListener('click', async () => {
+                        const wrap = copyButton.closest('.AI-table-wrap');
+                        const table = wrap?.querySelector('table');
+                        if (!table) return;
+                        const tableRows = Array.from(table.rows).map(row =>
+                            Array.from(row.cells).map(cell => cell.innerText.replace(/\s+/g, ' ').trim())
+                        );
+                        const tableText = tableRows.map(row => row.join('\t')).join('\n');
+                        const copied = await copyRichContent(wrap, tableText);
+                        copyButton.innerHTML = copied
+                            ? '<i class="fas fa-check"></i> Copied with formatting'
+                            : '<i class="fas fa-exclamation-circle"></i> Copy failed';
+                        setTimeout(() => {
+                            copyButton.innerHTML = '<i class="fas fa-copy"></i> Copy table';
+                        }, 1800);
+                    });
+                });
+
+                if (allowCopy) {
+                    const copyIcon = document.createElement('button');
+                    copyIcon.type = 'button';
+                    copyIcon.className = 'fas fa-copy AICopyIcon';
+                    copyIcon.setAttribute('aria-label', 'Copy response with formatting');
+                    copyIcon.title = 'Copy response with formatting';
+                    copyIcon.addEventListener('click', async () => {
+                        const copied = await copyRichContent(message, plainTextFromElement(message));
+                        copyIcon.className = copied
+                            ? 'fas fa-check AICopyIcon'
+                            : 'fas fa-exclamation-circle AICopyIcon';
+                        copyIcon.title = copied ? 'Copied with formatting' : 'Copy failed';
+                        setTimeout(() => {
+                            copyIcon.className = 'fas fa-copy AICopyIcon';
+                            copyIcon.title = 'Copy response with formatting';
+                        }, 1600);
+                    });
+                    message.appendChild(copyIcon);
+                }
+
+                chatBox.appendChild(message);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                return message;
+            }
+
+            async function sendMessage() {
+                const input = document.getElementById('AIUserInput');
+                const button = document.getElementById('AISendButton');
+                const loader = document.getElementById('AILoading');
+                const question = input.value.trim();
+
+                if (!question) return;
+
+                // The welcome banner is only for an empty chat. Remove it on the first submitted prompt.
+                const welcomeBanner = chatBox.querySelector('.AI-welcome');
+                if (welcomeBanner) welcomeBanner.remove();
+
+                // Hard block image/video creation requests locally. Do not send them to OpenRouter.
+                // This check runs before conversation state changes, loading UI, or any network request.
+                const mediaCreationRequest = /\\b(?:generate|create|make|draw|design|render|produce|edit|animate)\\b[\\s\\S]{0,90}\\b(?:image|images|picture|pictures|photo|photos|illustration|illustrations|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\\b|\\b(?:image|images|picture|pictures|photo|photos|illustration|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\\b[\\s\\S]{0,90}\\b(?:generate|create|make|draw|design|render|produce|edit|animate)\\b/i;
+                if (mediaCreationRequest.test(question)) {
+                    appendMessage('AIBotMessage', 'Image and video creation are disabled in this portal. This request was blocked locally and was not sent to the AI API.');
+                    input.value = '';
+                    return;
+                }
+
+                if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'PASTE_YOUR_OPENROUTER_API_KEY_HERE') {
+                    appendMessage('AIBotMessage', 'Please add your OpenRouter API key in the OPENROUTER_API_KEY setting inside this HTML file.');
+                    return;
+                }
+
+                input.disabled = true;
+                button.disabled = true;
+                loader.style.display = 'block';
+
+                appendMessage('AIUserMessage', question);
+                input.value = '';
+                conversation.push({ role: 'user', content: question });
+
+                try {
+                    const result = await fetchOpenRouterResponse(conversation);
+                    const answer = result.text || (result.images.length ? 'Here is the image you requested.' : 'I could not generate a response.');
+                    conversation.push({ role: 'assistant', content: answer });
+                    appendMessage('AIBotMessage', answer, true);
+                    if (result.images.length) {
+                        appendGeneratedImages(result.images);
+                        conversation[conversation.length - 1].content += ' [Image generated and displayed in chat.]';
+                    }
+                } catch (error) {
+                    console.error('OpenRouter AI Chat error:', error);
+                    // Remove the failed user turn from retained context so it can be retried cleanly.
+                    conversation.pop();
+                    appendMessage('AIBotMessage', error.message || 'Sorry, I could not get a response. Please try again.');
+                } finally {
+                    loader.style.display = 'none';
+                    input.disabled = false;
+                    button.disabled = false;
+                    input.focus();
+                }
+            }
+
+            function appendGeneratedImages(images) {
+                images.forEach((imageItem, index) => {
+                    const imageUrl = imageItem?.image_url?.url || imageItem?.url;
+                    if (typeof imageUrl !== 'string' ||
+                        !(imageUrl.startsWith('data:image/') || imageUrl.startsWith('https://'))) {
+                        return;
+                    }
+
+                    const card = document.createElement('div');
+                    card.className = 'AI-generated-image-card';
+
+                    const image = document.createElement('img');
+                    image.className = 'AI-generated-image';
+                    image.src = imageUrl;
+                    image.alt = `AI-generated image ${index + 1}`;
+                    image.loading = 'lazy';
+
+                    const actions = document.createElement('div');
+                    actions.className = 'AI-generated-image-actions';
+
+                    const download = document.createElement('button');
+                    download.type = 'button';
+                    download.className = 'AI-image-download';
+                    download.innerHTML = '<i class="fas fa-download"></i> Download image';
+                    download.addEventListener('click', async () => {
+                        const originalLabel = download.innerHTML;
+                        download.disabled = true;
+                        download.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing...';
+                        try {
+                            const response = await fetch(imageUrl);
+                            if (!response.ok) throw new Error('Image download failed');
+                            const blob = await response.blob();
+                            const objectUrl = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = objectUrl;
+                            link.download = `staffing-chat-image-${Date.now()}-${index + 1}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+                        } catch (error) {
+                            // Fallback: open the generated image so it can be saved manually.
+                            const link = document.createElement('a');
+                            link.href = imageUrl;
+                            link.target = '_blank';
+                            link.rel = 'noopener';
+                            link.download = `staffing-chat-image-${Date.now()}-${index + 1}`;
+                            link.click();
+                        } finally {
+                            download.disabled = false;
+                            download.innerHTML = originalLabel;
+                        }
+                    });
+
+                    actions.appendChild(download);
+                    card.appendChild(image);
+                    card.appendChild(actions);
+                    chatBox.appendChild(card);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            function escapeHTML(value) {
+                return String(value).replace(/[&<>"']/g, char => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                })[char]);
+            }
+
+            function parseRichText(rawText) {
+                // Escape model output before adding safe formatting markup.
+                let response = escapeHTML(rawText);
+                response = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                response = response.replace(/\*(.*?)\*/g, '<em>$1</em>');
+                response = response.replace(/_(.*?)_/g, '<u>$1</u>');
+
+                response = response.replace(/(^|\n)(- .*(?:\n- .*)*)/g, (match, prefix, block) => {
+                    const items = block.split('\n').map(line => line.replace(/^- /, '').trim());
+                    return prefix + '<ul>' + items.map(item => `<li>${item}</li>`).join('') + '</ul>';
+                });
+                response = response.replace(/(^|\n)((?:\d+\. .*(?:\n|$))+)/g, (match, prefix, block) => {
+                    const items = block.trim().split('\n').map(line => line.replace(/^\d+\. /, '').trim());
+                    return prefix + '<ol>' + items.map(item => `<li>${item}</li>`).join('') + '</ol>';
+                });
+                response = response.replace(/^#\s+(.+)$/gm, '<h3>$1</h3>');
+
+                // Convert simple Markdown tables.
+                const tableRegex = /(^\|.*\|\s*\n)(?:\|[\s:|-]+\|\s*\n)?((?:\|.*\|\s*\n?)+)/gm;
+                response = response.replace(tableRegex, (whole, header, rows) => {
+                    const toCells = line => line.split('|').slice(1, -1).map(cell => cell.trim());
+                    const headCells = toCells(header.trim());
+                    const bodyRows = rows.trim().split('\n').filter(Boolean);
+                    return '<div class="AI-table-wrap"><div class="AI-table-toolbar"><span>Table</span><button type="button" class="AI-table-copy"><i class="fas fa-copy"></i> Copy table</button></div><div class="table-responsive"><table class="table table-bordered table-striped"><thead><tr>' +
+                        headCells.map(cell => `<th>${cell}</th>`).join('') +
+                        '</tr></thead><tbody>' +
+                        bodyRows.map(row => '<tr>' + toCells(row).map(cell => `<td>${cell}</td>`).join('') + '</tr>').join('') +
+                        '</tbody></table></div></div>';
+                });
+
+                return response.split(/\n{2,}/).map(part => {
+                    const trimmed = part.trim();
+                    if (!trimmed || /^<(?:h3|ul|ol|div|table)/.test(trimmed)) return trimmed;
+                    return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+                }).join('');
+            }
+
+            async function fetchOpenRouterResponse(messages) {
+                const response = await fetch(OPENROUTER_CHAT_ENDPOINT, {
                     method: 'POST',
                     headers: {
+                        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                        'HTTP-Referer': window.location.href,
+                        'X-Title': 'Staffing Tools Utilities AI Chat',
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        contents: [{
-                            parts: [{ text: question }]
-                        }]
+                        model: 'openrouter/free',
+                        messages,
                     })
                 });
 
-                const data = await response.json();
-                return data.candidates[0].content.parts[0].text;
+                let data = {};
+                try { data = await response.json(); } catch (_) {}
+
+                if (!response.ok) {
+                    const detail = data.error || data.message || `Request failed (${response.status})`;
+                    throw new Error(typeof detail === 'string' ? detail : 'OpenRouter request failed. Please try again.');
+                }
+
+                const assistantMessage = data.choices?.[0]?.message || {};
+                let text = assistantMessage.content || '';
+                if (Array.isArray(text)) {
+                    text = text.map(part => part.text || '').filter(Boolean).join('\n');
+                }
+                const images = Array.isArray(assistantMessage.images) ? assistantMessage.images : [];
+
+                if (!text && !images.length) {
+                    throw new Error('The AI returned an empty response. Please try again.');
+                }
+                return { text: String(text), images };
             }
         }
 
