@@ -2777,10 +2777,8 @@
             const chatBox = document.getElementById('AIChatBox');
             const loadingIcon = document.getElementById('AILoading');
 
-            // Paste your OpenRouter API key below before using this single-file version.
-            // Warning: a key embedded in browser HTML is visible to anyone who can inspect the page.
-            const OPENROUTER_API_KEY = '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';
-            const OPENROUTER_CHAT_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
+            // AI requests go through Google Apps Script. The OpenRouter key stays in the private Config sheet.
+            const APPS_SCRIPT_CHAT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzd19Lr4aju-TLwqwLiCel6o0aLpUnOsbm2CqQTktBtavYktq6lF0l27iD7Hnqd912JOw/exec';
             // Opening the AI Chat starts a fresh conversation and a fresh animated welcome.
             chatBox.innerHTML = '';
             const welcome = document.createElement('div');
@@ -2955,15 +2953,10 @@
 
                 // Hard block image/video creation requests locally. Do not send them to OpenRouter.
                 // This check runs before conversation state changes, loading UI, or any network request.
-                const mediaCreationRequest = /\\b(?:generate|create|make|draw|design|render|produce|edit|animate)\\b[\\s\\S]{0,90}\\b(?:image|images|picture|pictures|photo|photos|illustration|illustrations|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\\b|\\b(?:image|images|picture|pictures|photo|photos|illustration|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\\b[\\s\\S]{0,90}\\b(?:generate|create|make|draw|design|render|produce|edit|animate)\\b/i;
+                const mediaCreationRequest = /\b(?:generate|create|make|draw|design|render|produce|edit|animate)\b[\s\S]{0,90}\b(?:image|images|picture|pictures|photo|photos|illustration|illustrations|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\b|\b(?:image|images|picture|pictures|photo|photos|illustration|artwork|graphic|logo|poster|banner|thumbnail|video|videos|animation|clip)\b[\s\S]{0,90}\b(?:generate|create|make|draw|design|render|produce|edit|animate)\b/i;
                 if (mediaCreationRequest.test(question)) {
                     appendMessage('AIBotMessage', 'Image and video creation are disabled in this portal. This request was blocked locally and was not sent to the AI API.');
                     input.value = '';
-                    return;
-                }
-
-                if (!OPENROUTER_API_KEY || OPENROUTER_API_KEY === 'PASTE_YOUR_OPENROUTER_API_KEY_HERE') {
-                    appendMessage('AIBotMessage', 'Please add your OpenRouter API key in the OPENROUTER_API_KEY setting inside this HTML file.');
                     return;
                 }
 
@@ -2976,16 +2969,11 @@
                 conversation.push({ role: 'user', content: question });
 
                 try {
-                    const result = await fetchOpenRouterResponse(conversation);
-                    const answer = result.text || (result.images.length ? 'Here is the image you requested.' : 'I could not generate a response.');
+                    const answer = await fetchAppsScriptAIResponse(conversation);
                     conversation.push({ role: 'assistant', content: answer });
                     appendMessage('AIBotMessage', answer, true);
-                    if (result.images.length) {
-                        appendGeneratedImages(result.images);
-                        conversation[conversation.length - 1].content += ' [Image generated and displayed in chat.]';
-                    }
                 } catch (error) {
-                    console.error('OpenRouter AI Chat error:', error);
+                    console.error('Apps Script AI Chat error:', error);
                     // Remove the failed user turn from retained context so it can be retried cleanly.
                     conversation.pop();
                     appendMessage('AIBotMessage', error.message || 'Sorry, I could not get a response. Please try again.');
@@ -2997,67 +2985,6 @@
                 }
             }
 
-            function appendGeneratedImages(images) {
-                images.forEach((imageItem, index) => {
-                    const imageUrl = imageItem?.image_url?.url || imageItem?.url;
-                    if (typeof imageUrl !== 'string' ||
-                        !(imageUrl.startsWith('data:image/') || imageUrl.startsWith('https://'))) {
-                        return;
-                    }
-
-                    const card = document.createElement('div');
-                    card.className = 'AI-generated-image-card';
-
-                    const image = document.createElement('img');
-                    image.className = 'AI-generated-image';
-                    image.src = imageUrl;
-                    image.alt = `AI-generated image ${index + 1}`;
-                    image.loading = 'lazy';
-
-                    const actions = document.createElement('div');
-                    actions.className = 'AI-generated-image-actions';
-
-                    const download = document.createElement('button');
-                    download.type = 'button';
-                    download.className = 'AI-image-download';
-                    download.innerHTML = '<i class="fas fa-download"></i> Download image';
-                    download.addEventListener('click', async () => {
-                        const originalLabel = download.innerHTML;
-                        download.disabled = true;
-                        download.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing...';
-                        try {
-                            const response = await fetch(imageUrl);
-                            if (!response.ok) throw new Error('Image download failed');
-                            const blob = await response.blob();
-                            const objectUrl = URL.createObjectURL(blob);
-                            const link = document.createElement('a');
-                            link.href = objectUrl;
-                            link.download = `staffing-chat-image-${Date.now()}-${index + 1}.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
-                            document.body.appendChild(link);
-                            link.click();
-                            link.remove();
-                            setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-                        } catch (error) {
-                            // Fallback: open the generated image so it can be saved manually.
-                            const link = document.createElement('a');
-                            link.href = imageUrl;
-                            link.target = '_blank';
-                            link.rel = 'noopener';
-                            link.download = `staffing-chat-image-${Date.now()}-${index + 1}`;
-                            link.click();
-                        } finally {
-                            download.disabled = false;
-                            download.innerHTML = originalLabel;
-                        }
-                    });
-
-                    actions.appendChild(download);
-                    card.appendChild(image);
-                    card.appendChild(actions);
-                    chatBox.appendChild(card);
-                });
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }
 
             function escapeHTML(value) {
                 return String(value).replace(/[&<>"']/g, char => ({
@@ -3102,40 +3029,70 @@
                 }).join('');
             }
 
-            async function fetchOpenRouterResponse(messages) {
-                const response = await fetch(OPENROUTER_CHAT_ENDPOINT, {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-                        'HTTP-Referer': window.location.href,
-                        'X-Title': 'Staffing Tools Utilities AI Chat',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        model: 'openrouter/free',
-                        messages,
-                    })
-                });
+            async function fetchAppsScriptAIResponse(messages) {
+                let response;
 
-                let data = {};
-                try { data = await response.json(); } catch (_) {}
+                try {
+                    response = await fetch(APPS_SCRIPT_CHAT_ENDPOINT, {
+                        method: 'POST',
+                        redirect: 'follow',
+                        // text/plain avoids a browser CORS preflight for Apps Script web apps.
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify({
+                            action: 'chat',
+                            messages: messages
+                        })
+                    });
+                } catch (networkError) {
+                    throw new Error(
+                        'Could not reach the Google Apps Script endpoint. Check that the Web App is deployed for access by anyone, and that the latest Code.gs version is deployed. Browser detail: ' +
+                        (networkError.message || 'Network/CORS error')
+                    );
+                }
+
+                let payload;
+                try {
+                    payload = await response.json();
+                } catch (parseError) {
+                    throw new Error(
+                        'Google Apps Script returned an unreadable response. Confirm the deployment URL and redeploy the latest Code.gs. HTTP status: ' +
+                        response.status
+                    );
+                }
 
                 if (!response.ok) {
-                    const detail = data.error || data.message || `Request failed (${response.status})`;
-                    throw new Error(typeof detail === 'string' ? detail : 'OpenRouter request failed. Please try again.');
+                    throw new Error(
+                        payload.error ||
+                        payload.message ||
+                        'Google Apps Script request failed (HTTP ' + response.status + ').'
+                    );
                 }
 
-                const assistantMessage = data.choices?.[0]?.message || {};
-                let text = assistantMessage.content || '';
+                if (!payload || payload.success !== true || !payload.data) {
+                    throw new Error(
+                        (payload && (payload.error || payload.message)) ||
+                        'The Apps Script backend did not return a successful AI response.'
+                    );
+                }
+
+                const answer = payload.data.choices &&
+                    payload.data.choices[0] &&
+                    payload.data.choices[0].message
+                    ? payload.data.choices[0].message.content
+                    : '';
+
+                let text = answer;
                 if (Array.isArray(text)) {
-                    text = text.map(part => part.text || '').filter(Boolean).join('\n');
+                    text = text.map(function(part) { return part.text || ''; }).filter(Boolean).join('\\n');
                 }
-                const images = Array.isArray(assistantMessage.images) ? assistantMessage.images : [];
 
-                if (!text && !images.length) {
-                    throw new Error('The AI returned an empty response. Please try again.');
+                if (typeof text !== 'string' || !text.trim()) {
+                    throw new Error('The AI returned an empty text response.');
                 }
-                return { text: String(text), images };
+
+                return text;
             }
         }
 
