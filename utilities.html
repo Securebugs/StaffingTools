@@ -1049,7 +1049,139 @@
     .directory-title { font-size:19px; }
 }
 
-    </style>
+    
+        /* Find Incentive: compact, viewport-fitted modal; other popup styles remain unchanged */
+        #incentive {
+            background: rgba(0, 0, 0, 0.58);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        #incentive .popup-content {
+            width: min(860px, calc(100vw - 24px));
+            height: auto;
+            max-height: calc(100vh - 20px);
+            max-height: calc(100dvh - 20px);
+        }
+        #incentive .popup-header { flex: 0 0 auto; padding: 10px 16px; }
+        #incentive .popup-header h2 { font-size: 1.2rem; }
+        #incentive .popup-body {
+            flex: 0 1 auto; min-height: 0; overflow: hidden;
+            padding: clamp(10px, 2vh, 18px);
+        }
+        .incentive-calculator { width: 100%; max-width: 700px; margin: 0 auto; color: var(--text-color); }
+        .incentive-subtitle { margin: 0 0 12px; color: var(--text-color); opacity: .75; font-size: 13px; }
+        .incentive-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .incentive-field { min-width: 0; }
+        .incentive-field label { display: block; margin: 0 0 5px; font-size: 12px; font-weight: 600; }
+        .incentive-field input {
+            display: block; width: 100%; min-width: 0; height: 38px; padding: 7px 9px;
+            border: 1px solid var(--border-color, #d5dbe5); border-radius: 7px;
+            background: var(--light-color); color: var(--text-color); font: inherit; font-size: 13px; outline: none;
+        }
+        .incentive-field input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0,123,255,.12); }
+        .incentive-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(78,205,196,.10); border: 1px solid rgba(78,205,196,.35); }
+        .incentive-result-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+        .incentive-final { margin: 3px 0 8px; color: var(--primary-color); font-size: clamp(25px, 4vh, 32px); line-height: 1.15; font-weight: 800; }
+        .incentive-breakdown { border-top: 1px solid rgba(128,128,128,.25); padding-top: 5px; }
+        .incentive-breakdown > div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 12px; }
+        .incentive-breakdown span { opacity: .75; }
+        .incentive-breakdown strong { text-align: right; white-space: nowrap; }
+        .incentive-formula { margin: 8px 0; font-size: 10px; opacity: .7; line-height: 1.35; }
+        .incentive-reset { border: 0; border-radius: 7px; padding: 8px 16px; color: #fff; background: var(--primary-color); cursor: pointer; font: inherit; font-size: 12px; }
+        .incentive-reset:hover { filter: brightness(.92); }
+        @media (max-width: 480px) {
+            #incentive .popup-content { width: calc(100vw - 16px); max-height: calc(100dvh - 12px); }
+            #incentive .popup-body { padding: 9px; }
+            .incentive-fields { gap: 6px; }
+            .incentive-field label { font-size: 10px; }
+            .incentive-field input { height: 35px; padding: 6px; font-size: 12px; }
+            .incentive-breakdown > div { font-size: 11px; }
+            .incentive-subtitle { font-size: 11px; margin-bottom: 8px; }
+        }
+        @media (max-height: 560px) {
+            #incentive .popup-header { padding: 6px 12px; }
+            #incentive .popup-header h2 { font-size: 1rem; }
+            #incentive .popup-body { padding: 7px 12px; }
+            .incentive-subtitle { margin-bottom: 6px; }
+            .incentive-field input { height: 32px; }
+            .incentive-result { margin-top: 7px; padding: 8px 10px; }
+            .incentive-final { font-size: 24px; margin-bottom: 5px; }
+            .incentive-breakdown > div { padding: 2px 0; font-size: 11px; }
+            .incentive-formula { margin: 5px 0; }
+            .incentive-reset { padding: 6px 12px; }
+        }
+
+        /* Find Incentive modal: larger, more spacious layout */
+        #incentive .popup-content {
+            width: min(1100px, calc(100vw - 40px));
+            height: min(760px, calc(100dvh - 40px));
+            max-height: calc(100dvh - 40px);
+            min-height: min(520px, calc(100dvh - 40px));
+        }
+        #incentive .popup-header { padding: 14px 22px; }
+        #incentive .popup-header h2 { font-size: 1.35rem; }
+        #incentive .popup-body { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 22px 26px; }
+        #incentive .incentive-calculator { max-width: 900px; }
+        #incentive .incentive-subtitle { font-size: 14px; margin-bottom: 18px; }
+        #incentive .incentive-fields { gap: 16px; }
+        #incentive .incentive-field label { font-size: 13px; margin-bottom: 7px; }
+        #incentive .incentive-field input { height: 44px; padding: 9px 12px; font-size: 14px; }
+        #incentive .incentive-result { margin-top: 18px; padding: 18px 20px; }
+        #incentive .incentive-final { font-size: clamp(30px, 4.5vh, 40px); margin: 5px 0 12px; }
+        #incentive .incentive-breakdown { padding-top: 9px; }
+        #incentive .incentive-breakdown > div { padding: 6px 0; font-size: 13px; }
+        #incentive .incentive-formula { margin: 12px 0; font-size: 11px; }
+        #incentive .incentive-reset { padding: 10px 20px; font-size: 13px; }
+        @media (max-width: 600px) {
+            #incentive .popup-content { width: calc(100vw - 16px); height: calc(100dvh - 16px); min-height: 0; }
+            #incentive .popup-body { padding: 12px; }
+            #incentive .incentive-fields { gap: 7px; }
+            #incentive .incentive-field label { font-size: 10px; }
+            #incentive .incentive-field input { height: 37px; padding: 6px; font-size: 12px; }
+            #incentive .incentive-result { padding: 12px; margin-top: 10px; }
+        }
+        @media (max-height: 600px) {
+            #incentive .popup-content { height: calc(100dvh - 12px); min-height: 0; }
+            #incentive .popup-body { padding: 8px 14px; }
+        }
+
+        /* More popup app cards */
+        #more-popup .popup-content { width: min(1000px, calc(100vw - 36px)); max-height: min(760px, calc(100dvh - 36px)); }
+        #more-popup .more-apps-body { overflow-y: auto; }
+        .more-apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+        .more-app-card {
+            min-height: 205px; display: flex; flex-direction: column; align-items: flex-start;
+            gap: 9px; padding: 20px; border: 1px solid rgba(128,140,160,.24);
+            border-radius: 14px; text-decoration: none; color: var(--dark-color, #263247);
+            background: var(--light-color, #fff); box-shadow: 0 5px 18px rgba(0,0,0,.06);
+            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+        }
+        .more-app-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.11); border-color: var(--primary-color); color: inherit; }
+        [data-theme="dark"] .more-app-card { background: #242424; color: #f3f4f6; border-color: #444; }
+        .more-app-icon { width: 48px; height: 48px; border-radius: 13px; display: grid; place-items: center; font-size: 23px; background: rgba(100,116,139,.12); }
+        .more-app-icon.talent { color: #4387e8; background: rgba(67,135,232,.13); }
+        .more-app-icon.bitcoin { color: #f7931a; background: rgba(247,147,26,.14); }
+        .more-app-icon.santa { color: #e34b55; background: rgba(227,75,85,.13); }
+        .more-app-icon.more { color: #8b6bd6; background: rgba(139,107,214,.14); }
+        .more-app-name { font-size: 17px; font-weight: 700; }
+        .more-app-desc { color: var(--text-muted, #778196); font-size: 13px; line-height: 1.45; }
+        .more-app-open { margin-top: auto; color: var(--primary-color); font-size: 12px; font-weight: 700; }
+        .more-app-card-action { cursor: pointer; text-align: left; font: inherit; }
+        .more-tools-popup-content { width: min(560px, calc(100vw - 36px)); height: auto; max-height: calc(100dvh - 36px); }
+        .more-tools-placeholder { display: grid; place-items: center; text-align: center; padding: 42px 20px; }
+        .more-tools-placeholder-icon { font-size: 34px; color: var(--primary-color); margin-bottom: 8px; }
+        .more-tools-placeholder h3 { margin: 0 0 6px; font-size: 20px; }
+        .more-tools-placeholder p { margin: 0; color: var(--text-muted, #778196); }
+        @media (max-width: 520px) {
+            #more-popup .popup-content { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); }
+            .more-apps-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .more-app-card { min-height: 178px; padding: 13px; gap: 7px; }
+            .more-app-icon { width: 40px; height: 40px; font-size: 19px; }
+            .more-app-name { font-size: 14px; }
+            .more-app-desc { font-size: 11px; }
+        }
+
+</style>
 </head>
 <body>
     <nav class="navbar navbar-dark">
@@ -1332,55 +1464,44 @@
     </div>
 
     <!-- Placeholder Popups for other cards -->
-    <div class="popup" id="card-game-popup">
+    <div class="popup" id="incentive">
         <div class="popup-content">
             <div class="popup-header">
-                <h2>Card Game</h2>
+                <h2>Find Incentive</h2>
                 <button class="close-btn">&times;</button>
             </div>
             <div class="popup-body">
-                <svg width="100" height="100" viewbox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-<rect x="10" y="5" width="50" height="70" rx="5" ry="5" fill="white" stroke="red" stroke-width="2"></rect>
-<text x="15" y="25" font-size="14" font-weight="bold" fill="red">
-  A
-</text>
-<rect x="20" y="30" width="50" height="70" rx="5" ry="5" fill="white" stroke="blue" stroke-width="2"></rect>
-<text x="25" y="55" font-size="14" font-weight="bold" fill="blue">
-  K
-</text>
-<rect x="30" y="65" width="50" height="70" rx="5" ry="5" fill="white" stroke="black" stroke-width="2"></rect>
-<text x="35" y="90" font-size="14" font-weight="bold" fill="black">
-  Q
-</text></svg>
-<h2 class="entertainment-title">Play Card Game</h2>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-<div class="loader-container" id="loader">
-  <span class="material-icons">hourglass_top</span>
-  <div class="progress-bar">
-    <div class="progress-fill" id="progress"></div>
-  </div>
-  <div class="message" id="progressText">
-    We are updating our system... 0%
-  </div>
-</div>
-  <p class="message shuffle-text">Cards are shuffling...<br>
-  please wait for next update!</p>
-</div>
-<script>
-  let progress = 0;
-  let interval = setInterval(() => {
-    progress++;
-    document.getElementById("progress").style.width = progress + "%";
-    document.getElementById("progressText").textContent =
-      "We are updating our system... " + progress + "%";
-    
-    if (progress >= 100) {
-      clearInterval(interval);
-      document.getElementById("loader").style.display = "none";
-      document.getElementById("cardShuffle").style.display = "flex";
-    }
-  }, 50); // ~5 seconds
-</script>
+                <div class="incentive-calculator">
+                    <p class="incentive-subtitle">Calculate your incentive based on gross margin and total worked hours.</p>
+
+                    <div class="incentive-fields">
+                        <div class="incentive-field">
+                            <label for="incentive-margin">Gross Margin ($)</label>
+                            <input id="incentive-margin" type="number" min="0" step="any" placeholder="Enter gross margin">
+                        </div>
+                        <div class="incentive-field">
+                            <label for="incentive-hours">Total Worked Hours</label>
+                            <input id="incentive-hours" type="number" min="0" step="any" placeholder="Enter total worked hours">
+                        </div>
+                        <div class="incentive-field">
+                            <label for="incentive-percent">Percentage (%)</label>
+                            <input id="incentive-percent" type="number" min="0" step="any" placeholder="Enter percentage">
+                        </div>
+                    </div>
+
+                    <div class="incentive-result" aria-live="polite">
+                        <div class="incentive-result-label">Your Final Incentive</div>
+                        <div class="incentive-final" id="incentive-final">₹0.00</div>
+                        <div class="incentive-breakdown">
+                            <div><span>Gross Margin × Total Worked Hours</span><strong id="incentive-total">$0.00</strong></div>
+                            <div><span>Percentage amount</span><strong id="incentive-percentage-amount">$0.00</strong></div>
+                            <div><span>Percentage amount × 75</span><strong id="incentive-times-75">$0.00</strong></div>
+                            <div><span>20% deduction</span><strong id="incentive-deduction">−$0.00</strong></div>
+                        </div>
+                    </div>
+                    <p class="incentive-formula">Formula: (Gross Margin × Total Worked Hours) × (Percentage ÷ 100) × 75, less 20%.</p>
+                    <button type="button" class="incentive-reset" id="incentive-reset">Reset</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1467,8 +1588,47 @@
                 <h2>More</h2>
                 <button class="close-btn">&times;</button>
             </div>
-            <div class="popup-body">
-                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. #more</p>
+            <div class="popup-body more-apps-body">
+                <div class="more-apps-grid">
+                    <a class="more-app-card" href="https://securebugs.github.io/TalentPortal/" target="_blank" rel="noopener noreferrer">
+                        <span class="more-app-icon talent"><i class="fas fa-users"></i></span>
+                        <span class="more-app-name">Talent Portal</span>
+                        <span class="more-app-desc">Candidate profiles, jobs and application tracking</span>
+                        <span class="more-app-open">Open portal <i class="fas fa-arrow-up-right-from-square"></i></span>
+                    </a>
+                    <a class="more-app-card" href="https://securebugs.github.io/Bitcoin-Tracker/" target="_blank" rel="noopener noreferrer">
+                        <span class="more-app-icon bitcoin"><i class="fab fa-bitcoin"></i></span>
+                        <span class="more-app-name">Bitcoin Tracker</span>
+                        <span class="more-app-desc">Monitor your Bitcoin portfolio and INR value</span>
+                        <span class="more-app-open">Open tracker <i class="fas fa-arrow-up-right-from-square"></i></span>
+                    </a>
+                    <a class="more-app-card" href="https://securebugs.github.io/Secret-Santa/" target="_blank" rel="noopener noreferrer">
+                        <span class="more-app-icon santa"><i class="fas fa-gift"></i></span>
+                        <span class="more-app-name">Secret Santa</span>
+                        <span class="more-app-desc">A little festive surprise</span>
+                        <span class="more-app-open">Open Secret Santa <i class="fas fa-arrow-up-right-from-square"></i></span>
+                    </a>
+                    <div class="more-app-card more-app-card-action" role="button" tabindex="0" onclick="openPopup('more-tools-popup')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPopup('more-tools-popup')}">
+                        <span class="more-app-icon more"><i class="fas fa-layer-group"></i></span>
+                        <span class="more-app-name">More</span>
+                        <span class="more-app-desc">Explore more tools and utilities</span>
+                        <span class="more-app-open">Coming soon <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="popup" id="more-tools-popup">
+        <div class="popup-content more-tools-popup-content">
+            <div class="popup-header">
+                <h2>More Tools</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="popup-body more-tools-placeholder">
+                <div class="more-tools-placeholder-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+                <h3>More tools coming soon</h3>
+                <p>New tools and utilities will appear here.</p>
             </div>
         </div>
     </div>
@@ -1525,12 +1685,12 @@
                         <div class="entertainment-title">Email Us</div>
                     </div>
 
-                    <!-- Card Game Card -->
-                    <div class="entertainment-card" onclick="openPopup('card-game-popup')">
+                    <!-- Find Incentive Card -->
+                    <div class="entertainment-card" onclick="openPopup('incentive')">
                         <div class="entertainment-icon" style="color: #FFD700;">
-                            <i class="fas fa-gamepad"></i>
+                            <i class="fas fa-coins"></i>
                         </div>
-                        <div class="entertainment-title">Card Game</div>
+                        <div class="entertainment-title">Find Incentive</div>
                     </div>
 
                     <!-- Cricket Card -->
@@ -2157,6 +2317,38 @@
             renderResults();
         })();
 
-    </script>
+    
+        // Find Incentive calculator
+        (function () {
+            const ids = ['incentive-margin', 'incentive-hours', 'incentive-percent'];
+            const money = (value, currency) => new Intl.NumberFormat('en-IN', {
+                style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2
+            }).format(Number.isFinite(value) ? value : 0);
+
+            function calculateIncentive() {
+                const margin = Math.max(0, Number(document.getElementById(ids[0]).value) || 0);
+                const hours = Math.max(0, Number(document.getElementById(ids[1]).value) || 0);
+                const percent = Math.max(0, Number(document.getElementById(ids[2]).value) || 0);
+                const total = margin * hours;
+                const percentageAmount = total * (percent / 100);
+                const multiplied = percentageAmount * 75;
+                const deduction = multiplied * 0.20;
+                const incentive = multiplied - deduction;
+
+                document.getElementById('incentive-total').textContent = money(total, 'USD');
+                document.getElementById('incentive-percentage-amount').textContent = money(percentageAmount, 'USD');
+                document.getElementById('incentive-times-75').textContent = money(multiplied, 'USD');
+                document.getElementById('incentive-deduction').textContent = '−' + money(deduction, 'USD');
+                document.getElementById('incentive-final').textContent = money(incentive, 'INR');
+            }
+            ids.forEach(id => document.getElementById(id).addEventListener('input', calculateIncentive));
+            document.getElementById('incentive-reset').addEventListener('click', () => {
+                ids.forEach(id => document.getElementById(id).value = '');
+                calculateIncentive();
+            });
+            calculateIncentive();
+        })();
+
+</script>
 </body>
 </html>
