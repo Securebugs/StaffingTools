@@ -1073,12 +1073,14 @@
         .incentive-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
         .incentive-field { min-width: 0; }
         .incentive-field label { display: block; margin: 0 0 5px; font-size: 12px; font-weight: 600; }
-        .incentive-field input {
+        .incentive-field input, .incentive-field select {
             display: block; width: 100%; min-width: 0; height: 38px; padding: 7px 9px;
             border: 1px solid var(--border-color, #d5dbe5); border-radius: 7px;
             background: var(--light-color); color: var(--text-color); font: inherit; font-size: 13px; outline: none;
         }
-        .incentive-field input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0,123,255,.12); }
+        .incentive-field input:focus, .incentive-field select:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0,123,255,.12); }
+        .incentive-field select { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .incentive-field select option { max-width: 100%; }
         .incentive-result { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(78,205,196,.10); border: 1px solid rgba(78,205,196,.35); }
         .incentive-result-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
         .incentive-final { margin: 3px 0 8px; color: var(--primary-color); font-size: clamp(25px, 4vh, 32px); line-height: 1.15; font-weight: 800; }
@@ -1087,14 +1089,19 @@
         .incentive-breakdown span { opacity: .75; }
         .incentive-breakdown strong { text-align: right; white-space: nowrap; }
         .incentive-formula { margin: 8px 0; font-size: 10px; opacity: .7; line-height: 1.35; }
-        .incentive-reset { border: 0; border-radius: 7px; padding: 8px 16px; color: #fff; background: var(--primary-color); cursor: pointer; font: inherit; font-size: 12px; }
-        .incentive-reset:hover { filter: brightness(.92); }
+        .incentive-footer { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 14px; width: 100%; margin-top: 18px; padding: 14px 0 2px; border-top: 1px solid rgba(128,128,128,.2); }
+        .incentive-reset, .incentive-close { flex: 0 1 220px; width: 220px; min-width: 0; height: 48px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 9px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; line-height: 1; white-space: nowrap; }
+        .incentive-reset { padding: 0 18px; color: var(--text-color); background: rgba(128,128,128,.16); }
+        .incentive-close { padding: 0 18px; color: #fff; background: var(--primary-color); box-shadow: 0 5px 14px rgba(0,0,0,.14); }
+        .incentive-reset:hover, .incentive-close:hover { filter: brightness(.94); }
         @media (max-width: 480px) {
             #incentive .popup-content { width: calc(100vw - 16px); max-height: calc(100dvh - 12px); }
             #incentive .popup-body { padding: 9px; }
             .incentive-fields { gap: 6px; }
             .incentive-field label { font-size: 10px; }
-            .incentive-field input { height: 35px; padding: 6px; font-size: 12px; }
+            .incentive-field input, .incentive-field select { height: 35px; padding: 6px; font-size: 12px; }
+            .incentive-footer { gap: 8px; margin-top: 10px; padding-top: 9px; }
+            .incentive-reset, .incentive-close { flex: 1 1 0; width: 50%; height: 42px; padding: 0 8px; font-size: 13px; }
             .incentive-breakdown > div { font-size: 11px; }
             .incentive-subtitle { font-size: 11px; margin-bottom: 8px; }
         }
@@ -1103,7 +1110,9 @@
             #incentive .popup-header h2 { font-size: 1rem; }
             #incentive .popup-body { padding: 7px 12px; }
             .incentive-subtitle { margin-bottom: 6px; }
-            .incentive-field input { height: 32px; }
+            .incentive-field input, .incentive-field select { height: 32px; }
+            .incentive-footer { margin-top: 6px; padding-top: 6px; }
+            .incentive-reset, .incentive-close { height: 36px; }
             .incentive-result { margin-top: 7px; padding: 8px 10px; }
             .incentive-final { font-size: 24px; margin-bottom: 5px; }
             .incentive-breakdown > div { padding: 2px 0; font-size: 11px; }
@@ -1130,8 +1139,6 @@
         #incentive .incentive-final { font-size: clamp(30px, 4.5vh, 40px); margin: 5px 0 12px; }
         #incentive .incentive-breakdown { padding-top: 9px; }
         #incentive .incentive-breakdown > div { padding: 6px 0; font-size: 13px; }
-        #incentive .incentive-formula { margin: 12px 0; font-size: 11px; }
-        #incentive .incentive-reset { padding: 10px 20px; font-size: 13px; }
         @media (max-width: 600px) {
             #incentive .popup-content { width: calc(100vw - 16px); height: calc(100dvh - 16px); min-height: 0; }
             #incentive .popup-body { padding: 12px; }
@@ -1179,6 +1186,583 @@
             .more-app-icon { width: 40px; height: 40px; font-size: 19px; }
             .more-app-name { font-size: 14px; }
             .more-app-desc { font-size: 11px; }
+        }
+
+
+        /* Compact percentage input with an in-modal, internally scrollable option list. */
+        #incentive .incentive-field { min-width: 0; }
+        #incentive .incentive-select-wrap {
+            position: relative; display: flex; align-items: stretch; gap: 5px; width: 100%; min-width: 0;
+        }
+        #incentive #incentive-percent {
+            flex: 1 1 auto; width: 1%; min-width: 0; height: 40px; padding: 8px 10px;
+        }
+        #incentive .incentive-select-trigger {
+            flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border-color, rgba(128,128,128,.35));
+            border-radius: 8px; background: var(--input-bg, var(--card-bg, transparent)); color: var(--text-color);
+            display: inline-flex; align-items: center; justify-content: center; font: inherit; cursor: pointer;
+        }
+        #incentive .incentive-select-trigger:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+        #incentive .incentive-select-menu {
+            display: none; position: absolute; left: 0; right: 0; top: calc(100% + 5px); z-index: 1005;
+            max-height: min(150px, 24vh); overflow-y: auto; overscroll-behavior: contain;
+            border: 1px solid rgba(128,128,128,.35); border-radius: 8px;
+            background: var(--card-bg, var(--background-color, #fff)); color: var(--text-color);
+            box-shadow: 0 8px 22px rgba(0,0,0,.18); padding: 4px;
+        }
+        #incentive .incentive-select-wrap.is-open .incentive-select-menu { display: block; }
+        #incentive .incentive-option {
+            display: block; width: 100%; border: 0; border-radius: 5px; padding: 7px 10px;
+            text-align: left; color: inherit; background: transparent; font: inherit; cursor: pointer;
+        }
+        #incentive .incentive-option:hover, #incentive .incentive-option[aria-selected="true"] {
+            background: rgba(128,128,128,.16);
+        }
+        #incentive .incentive-footer { position: relative; z-index: 1; }
+        #incentive .incentive-reset, #incentive .incentive-close {
+            flex: 1 1 0; width: auto; max-width: 220px; min-width: 0; height: 46px;
+            border-radius: 9px; box-shadow: none; position: static; transform: none;
+        }
+        #incentive .incentive-close { background: var(--primary-color); }
+        @media (max-width: 480px) {
+            #incentive .incentive-reset, #incentive .incentive-close { max-width: none; height: 42px; }
+            #incentive #incentive-percent { height: 35px; padding: 6px; font-size: 12px; }
+            #incentive .incentive-select-trigger { flex-basis: 35px; width: 35px; height: 35px; }
+        }
+
+
+        /* Colorful border only for the percentage input and its dropdown arrow. */
+        #incentive #incentive-percent,
+        #incentive .incentive-select-trigger {
+            border: 1.5px solid transparent;
+            background:
+                linear-gradient(var(--card-bg, var(--background-color, #fff)), var(--card-bg, var(--background-color, #fff))) padding-box,
+                linear-gradient(115deg, #7c3aed, #2563eb, #06b6d4, #10b981, #f59e0b) border-box;
+            box-shadow: none;
+        }
+        #incentive #incentive-percent:focus,
+        #incentive .incentive-select-trigger:focus {
+            outline: none;
+            box-shadow: none;
+        }
+        #incentive #incentive-percent:focus-visible,
+        #incentive .incentive-select-trigger:focus-visible {
+            outline: 2px solid rgba(99, 102, 241, .28);
+            outline-offset: 2px;
+        }
+
+
+        /* Distinct border colors for the three incentive fields; backgrounds remain unchanged. */
+        #incentive #incentive-margin {
+            border: 1.5px solid #ef4444 !important;
+            box-shadow: none !important;
+        }
+        #incentive #incentive-hours {
+            border: 1.5px solid #22a06b !important;
+            box-shadow: none !important;
+        }
+        #incentive #incentive-percent {
+            border: 1.5px solid transparent !important;
+            background:
+                linear-gradient(var(--card-bg, var(--background-color, #fff)), var(--card-bg, var(--background-color, #fff))) padding-box,
+                linear-gradient(115deg, #d4a017, #f5c542, #b8860b) border-box !important;
+            box-shadow: none !important;
+        }
+
+
+        /* Keep the incentive total on the left and the supplied image on the right. */
+        #incentive .incentive-result-row {
+            display: grid; grid-template-columns: minmax(0, 1fr);
+            align-items: stretch; gap: 12px; margin-top: 12px; min-width: 0;
+        }
+        #incentive .incentive-result-row.has-surprise {
+            grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+        }
+        #incentive .incentive-result-row .incentive-result { margin-top: 0; min-width: 0; }
+        #incentive .incentive-result-image-wrap {
+            display: none; min-width: 0; min-height: 150px; align-items: center; justify-content: center;
+            overflow: hidden; border-radius: 10px; background: transparent; border: 0; box-shadow: none;
+        }
+        #incentive .incentive-result-row.has-surprise .incentive-result-image-wrap {
+            display: flex;
+            animation: incentiveSoftFade .65s ease-out both;
+        }
+        #incentive .incentive-result-image {
+            display: block; width: 100%; height: 100%; max-height: 210px; object-fit: contain; border-radius: 10px;
+            transition: transform .28s ease, filter .28s ease;
+            transform: scale(1); transform-origin: center;
+        }
+        #incentive .incentive-result-image-wrap:hover .incentive-result-image {
+            transform: scale(1.04);
+            filter: saturate(1.08);
+        }
+        @keyframes incentiveSoftFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @media (max-width: 560px) {
+            #incentive .incentive-result-row.has-surprise { grid-template-columns: minmax(0, 1fr) minmax(110px, 38%); gap: 8px; }
+            #incentive .incentive-result-image-wrap { min-height: 130px; }
+            #incentive .incentive-result-image { max-height: 170px; }
+            #incentive .incentive-result-image-wrap:hover .incentive-result-image { transform: scale(1.04); }
+            #incentive .incentive-breakdown > div { gap: 5px; font-size: 10px; }
+        }
+        @media (max-width: 380px) {
+            #incentive .incentive-result-row.has-surprise { grid-template-columns: 1fr; }
+            #incentive .incentive-result-image-wrap { min-height: 120px; }
+            #incentive .incentive-result-image { max-height: 150px; }
+        }
+
+
+        /* Show the original image and GIF one above the other. */
+        #incentive .incentive-result-image-wrap {
+            flex-direction: column; justify-content: center; gap: 8px; padding: 8px;
+        }
+        #incentive .incentive-result-image {
+            flex: 0 1 auto; width: 100%; height: auto; max-height: 125px;
+            object-fit: contain; transform: scale(1); transform-origin: center;
+        }
+        #incentive .incentive-result-image-wrap:hover .incentive-result-image {
+            transform: scale(1.035);
+        }
+        @media (max-width: 560px) {
+            #incentive .incentive-result-image-wrap { gap: 5px; padding: 5px; }
+            #incentive .incentive-result-image { max-height: 78px; }
+        }
+        @media (max-width: 380px) {
+            #incentive .incentive-result-image { max-height: 95px; }
+        }
+
+
+        /* Utilities Dashboard: keep the first four hover cards clear of the dashboard header. */
+        .card-body.dashboard-card-body {
+            position: relative;
+            overflow: visible;
+            isolation: isolate;
+        }
+        #utilitiesPanel {
+            position: relative;
+            overflow: visible;
+            padding: 8px 4px 4px;
+        }
+        #utilitiesPanel .entertainment-grid {
+            position: relative;
+            overflow: visible;
+            padding: 7px 4px 4px;
+        }
+        #utilitiesPanel .entertainment-card:nth-child(-n+4) {
+            position: relative;
+            z-index: 1;
+            transform-origin: center center;
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+        #utilitiesPanel .entertainment-card:nth-child(-n+4):hover {
+            z-index: 5;
+            transform: translateY(-2px) scale(1.035);
+        }
+        .card-header.dashboard-header {
+            position: relative;
+            z-index: 10;
+        }
+        @media (max-width: 768px) {
+            #utilitiesPanel .entertainment-card:nth-child(-n+4):hover {
+                transform: translateY(-1px) scale(1.02);
+            }
+        }
+
+
+        /* Utilities Dashboard: five compact cards per row and keep the final row above the footer. */
+        .main-content {
+            padding-bottom: 76px;
+            overflow: hidden;
+        }
+        .main-content > .card {
+            height: calc(100vh - 170px);
+            margin-bottom: 0;
+        }
+        .card-body.dashboard-card-body {
+            min-height: 0;
+            padding: 14px 18px;
+            overflow: visible;
+        }
+        #utilitiesPanel {
+            min-height: 0;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            overflow: visible;
+            padding: 8px 4px;
+        }
+        #utilitiesPanel .entertainment-grid {
+            width: 100%;
+            max-width: 1200px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-auto-rows: minmax(112px, auto);
+            gap: 14px;
+            padding: 8px 5px;
+            margin: 0 auto;
+        }
+        #utilitiesPanel .entertainment-card {
+            box-sizing: border-box;
+            width: 100%;
+            height: 116px;
+            min-width: 0;
+            padding: 12px 8px;
+            justify-self: stretch;
+        }
+        #utilitiesPanel .entertainment-icon {
+            height: 48px;
+            margin-bottom: 7px;
+            font-size: 2.1rem;
+        }
+        #utilitiesPanel .entertainment-title {
+            font-size: .84rem;
+            overflow-wrap: anywhere;
+        }
+        #utilitiesPanel .entertainment-card:nth-child(-n+5):hover {
+            transform: translateY(-2px) scale(1.025);
+        }
+        @media (max-width: 992px) {
+            #utilitiesPanel .entertainment-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                max-width: 820px;
+            }
+            .main-content > .card { height: calc(100vh - 150px); }
+        }
+        @media (max-width: 480px) {
+            .main-content { padding: 12px 10px 64px; height: calc(100vh - 60px); }
+            .main-content > .card { height: calc(100vh - 145px); }
+            .card-body.dashboard-card-body { padding: 10px; }
+            #utilitiesPanel .entertainment-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-rows: minmax(104px, auto);
+                gap: 10px;
+                padding: 5px 2px;
+            }
+            #utilitiesPanel .entertainment-card { height: 108px; padding: 10px 6px; }
+            #utilitiesPanel .entertainment-icon { height: 42px; font-size: 1.9rem; }
+            #utilitiesPanel .entertainment-title { font-size: .78rem; }
+        }
+
+
+
+        /* Desktop dashboard: reduce empty space above the tiles and give each tile more height. */
+        @media (min-width: 993px) {
+            .card-body.dashboard-card-body {
+                padding-top: 4px;
+                padding-bottom: 10px;
+            }
+            #utilitiesPanel {
+                align-items: flex-start;
+                justify-content: flex-start;
+                padding-top: 2px;
+            }
+            #utilitiesPanel .entertainment-grid {
+                grid-auto-rows: minmax(150px, auto);
+                padding-top: 3px;
+                gap: 16px;
+            }
+            #utilitiesPanel .entertainment-card {
+                height: 154px;
+                padding: 16px 10px;
+            }
+            #utilitiesPanel .entertainment-icon {
+                height: 58px;
+                margin-bottom: 9px;
+                font-size: 2.35rem;
+            }
+            #utilitiesPanel .entertainment-title {
+                font-size: .9rem;
+            }
+        }
+
+
+
+        /* Consistent popup sizing, spacing and backdrop across Utilities. */
+        .popup {
+            background: rgba(12, 16, 24, 0.62) !important;
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .popup-content {
+            box-sizing: border-box;
+            width: min(92vw, 920px);
+            height: auto;
+            min-height: 0;
+            max-height: min(88dvh, 900px);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 18px 55px rgba(0,0,0,.24);
+        }
+        .popup-header {
+            flex: 0 0 auto;
+            padding: 12px 18px;
+            border-radius: 14px 14px 0 0;
+            min-height: 52px;
+        }
+        .popup-header h2 {
+            font-size: 1.2rem;
+            line-height: 1.3;
+        }
+        .popup-body {
+            box-sizing: border-box;
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 16px 18px;
+            overflow: auto;
+        }
+
+        /* Content-led modal widths: avoid oversized empty frames. */
+        #calculator-popup .popup-content { width: min(92vw, 560px); }
+        #notes-popup .popup-content { width: min(92vw, 760px); }
+        #cart-popup .popup-content { width: min(92vw, 700px); }
+        #email-popup .popup-content { width: min(92vw, 640px); }
+        #services-popup .popup-content { width: min(94vw, 1000px); }
+        #documentation-popup .popup-content { width: min(94vw, 900px); }
+        #cricket-popup .popup-content { width: min(92vw, 760px); }
+        #more-popup .popup-content { width: min(94vw, 920px); }
+        #more-tools-popup .popup-content { width: min(92vw, 560px); }
+
+        /* Incentive keeps its calculator layout but no longer fills the screen. */
+        #incentive {
+            background: rgba(12, 16, 24, 0.62) !important;
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+            padding: 12px;
+        }
+        #incentive .popup-content {
+            width: min(1000px, calc(100vw - 24px));
+            height: auto;
+            min-height: 0;
+            max-height: calc(100dvh - 24px);
+        }
+        #incentive .popup-header {
+            padding: 12px 18px;
+        }
+        #incentive .popup-body {
+            padding: 14px 18px;
+            overflow: auto;
+        }
+
+        @media (max-width: 768px) {
+            .popup { padding: 10px; }
+            .popup-content {
+                width: min(96vw, 680px);
+                max-height: calc(92dvh);
+            }
+            .popup-header { padding: 10px 14px; min-height: 46px; }
+            .popup-header h2 { font-size: 1.08rem; }
+            .popup-body { padding: 12px 14px; }
+            #services-popup .popup-content,
+            #documentation-popup .popup-content,
+            #more-popup .popup-content {
+                width: 96vw;
+            }
+            #incentive { padding: 6px; }
+            #incentive .popup-content {
+                width: calc(100vw - 12px);
+                max-height: calc(100dvh - 12px);
+            }
+            #incentive .popup-body { padding: 9px 10px; }
+        }
+
+
+
+        /* Stronger, smoother backdrop blur for every popup. */
+        .popup,
+        #incentive {
+            -webkit-backdrop-filter: blur(8px) !important;
+            backdrop-filter: blur(8px) !important;
+            background: rgba(10, 14, 22, 0.54) !important;
+        }
+
+        /* Theme-matched slim blue scrollbars for modal and internal scrolling areas. */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color, #3498db) rgba(120, 140, 160, 0.14);
+        }
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        *::-webkit-scrollbar-track {
+            background: rgba(120, 140, 160, 0.12);
+            border-radius: 10px;
+        }
+        *::-webkit-scrollbar-thumb {
+            background: var(--primary-color, #3498db);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            border-radius: 10px;
+        }
+        *::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color, #2980b9);
+            border: 1px solid transparent;
+            background-clip: padding-box;
+        }
+
+
+
+        /* Email Us: compact content-sized popup; no inner scrolling. */
+        #email-popup .popup-content {
+            width: min(92vw, 560px);
+            height: auto;
+            max-height: none;
+        }
+        #email-popup .popup-body {
+            flex: 0 0 auto;
+            overflow: visible;
+            padding: 16px 20px;
+        }
+        #email-popup .popup-body > .card,
+        #email-popup .popup-body > .card > .card-body {
+            height: auto;
+            min-height: 0;
+            margin: 0;
+        }
+        #email-popup #emailContainer {
+            text-align: center;
+            padding: 6px 4px;
+        }
+        #email-popup #emailForm .form-group {
+            margin: 12px 0;
+        }
+
+        /* Cricket: size the popup to its two widgets and keep the whole layout visible. */
+        #cricket-popup .popup-content {
+            width: min(96vw, 1120px);
+            height: min(590px, calc(100dvh - 28px));
+            max-height: calc(100dvh - 28px);
+        }
+        #cricket-popup .popup-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            overflow: hidden;
+        }
+        #cricket-popup .popup-body > .row:first-child {
+            flex: 1 1 auto;
+            min-height: 0;
+            margin: 0;
+        }
+        #cricket-popup .popup-body > .row:first-child > [class*="col-"] {
+            min-height: 0;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+        #cricket-popup .popup-body .card {
+            height: 100%;
+            min-height: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+        #cricket-popup .popup-body .card-body {
+            flex: 1 1 auto;
+            min-height: 0 !important;
+            height: auto;
+            overflow: hidden;
+        }
+        #cricket-popup .popup-body iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            border: 0;
+        }
+        #cricket-popup .popup-body > .row:last-child {
+            flex: 0 0 auto;
+            margin: 0;
+        }
+        #cricket-popup .popup-body > .row:last-child .alert {
+            margin: 0;
+        }
+        @media (max-width: 768px) {
+            #email-popup .popup-body { padding: 12px 14px; }
+            #cricket-popup .popup-content {
+                height: min(760px, calc(100dvh - 16px));
+                max-height: calc(100dvh - 16px);
+            }
+            #cricket-popup .popup-body > .row:first-child {
+                display: flex;
+                flex-direction: column;
+                flex: 1 1 auto;
+                gap: 8px;
+            }
+            #cricket-popup .popup-body > .row:first-child > [class*="col-"] {
+                flex: 1 1 0;
+                width: 100%;
+                max-height: 50%;
+            }
+            #cricket-popup .popup-body .card-header {
+                padding: 6px 10px;
+                font-size: .9rem;
+            }
+            #cricket-popup .popup-body > .row:last-child .alert {
+                padding: 6px 8px;
+            }
+        }
+
+
+
+        /* Dark theme consistency for the Percentage field in Find Incentive. */
+        #incentive .incentive-select-wrap {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 38px;
+            align-items: stretch;
+            gap: 6px;
+            width: 100%;
+            min-width: 0;
+        }
+        #incentive #incentive-percent {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
+            height: 38px;
+            flex: 1 1 auto;
+            margin: 0;
+            border-radius: 7px;
+        }
+        #incentive #incentive-percent-trigger {
+            box-sizing: border-box;
+            width: 38px;
+            min-width: 38px;
+            height: 38px;
+            flex: none;
+            border-radius: 7px;
+            color: var(--text-color, inherit);
+        }
+        #incentive .incentive-field label {
+            color: var(--text-color, inherit);
+        }
+        [data-theme="dark"] #incentive #incentive-percent {
+            background: #2a2a2a !important;
+            color: #fff !important;
+            border-color: #555 !important;
+        }
+        [data-theme="dark"] #incentive #incentive-percent::placeholder {
+            color: #aaa;
+            opacity: 1;
+        }
+        [data-theme="dark"] #incentive #incentive-percent-trigger {
+            background: #2a2a2a !important;
+            color: #fff !important;
+            border: 1px solid #555 !important;
+        }
+        [data-theme="dark"] #incentive .incentive-select-menu {
+            background: #242424;
+            color: #fff;
+            border-color: #555;
+        }
+        [data-theme="dark"] #incentive .incentive-option {
+            color: #fff;
+        }
+        [data-theme="dark"] #incentive .incentive-option:hover,
+        [data-theme="dark"] #incentive .incentive-option:focus {
+            background: #343434;
         }
 
 </style>
@@ -1485,22 +2069,44 @@
                         </div>
                         <div class="incentive-field">
                             <label for="incentive-percent">Percentage (%)</label>
-                            <input id="incentive-percent" type="number" min="0" step="any" placeholder="Enter percentage">
+                            <div class="incentive-select-wrap" id="incentive-select-wrap">
+                                <input id="incentive-percent" type="number" min="0" max="100" step="any"
+                                    placeholder="Enter %" aria-label="Enter percentage manually or select from dropdown">
+                                <button type="button" class="incentive-select-trigger" id="incentive-percent-trigger"
+                                    aria-label="Show percentage options" aria-haspopup="listbox" aria-expanded="false" aria-controls="incentive-percent-menu">
+                                    <span class="incentive-select-chevron">▾</span>
+                                </button>
+                                <div class="incentive-select-menu" id="incentive-percent-menu" role="listbox" aria-label="Select percentage">
+                                    <button type="button" class="incentive-option" role="option" data-value="1">1%</button><button type="button" class="incentive-option" role="option" data-value="2">2%</button><button type="button" class="incentive-option" role="option" data-value="3">3%</button><button type="button" class="incentive-option" role="option" data-value="4">4%</button><button type="button" class="incentive-option" role="option" data-value="5">5%</button><button type="button" class="incentive-option" role="option" data-value="6">6%</button><button type="button" class="incentive-option" role="option" data-value="7">7%</button><button type="button" class="incentive-option" role="option" data-value="8">8%</button><button type="button" class="incentive-option" role="option" data-value="9">9%</button><button type="button" class="incentive-option" role="option" data-value="10">10%</button><button type="button" class="incentive-option" role="option" data-value="11">11%</button><button type="button" class="incentive-option" role="option" data-value="12">12%</button><button type="button" class="incentive-option" role="option" data-value="13">13%</button><button type="button" class="incentive-option" role="option" data-value="14">14%</button><button type="button" class="incentive-option" role="option" data-value="15">15%</button><button type="button" class="incentive-option" role="option" data-value="16">16%</button><button type="button" class="incentive-option" role="option" data-value="17">17%</button><button type="button" class="incentive-option" role="option" data-value="18">18%</button><button type="button" class="incentive-option" role="option" data-value="19">19%</button><button type="button" class="incentive-option" role="option" data-value="20">20%</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="incentive-result" aria-live="polite">
-                        <div class="incentive-result-label">Your Final Incentive</div>
-                        <div class="incentive-final" id="incentive-final">₹0.00</div>
-                        <div class="incentive-breakdown">
-                            <div><span>Gross Margin × Total Worked Hours</span><strong id="incentive-total">$0.00</strong></div>
-                            <div><span>Percentage amount</span><strong id="incentive-percentage-amount">$0.00</strong></div>
-                            <div><span>Percentage amount × 75</span><strong id="incentive-times-75">$0.00</strong></div>
-                            <div><span>20% deduction</span><strong id="incentive-deduction">−$0.00</strong></div>
+                    <div class="incentive-result-row">
+                        <div class="incentive-result" aria-live="polite">
+                            <div class="incentive-result-label">Your Final Incentive</div>
+                            <div class="incentive-final" id="incentive-final">₹0.00</div>
+                            <div class="incentive-breakdown">
+                                <div><span>Gross Margin × Total Worked Hours</span><strong id="incentive-total">$0.00</strong></div>
+                                <div><span>Percentage amount</span><strong id="incentive-percentage-amount">$0.00</strong></div>
+                                <div><span>Percentage amount × 75</span><strong id="incentive-times-75">$0.00</strong></div>
+                                <div><span>20% deduction</span><strong id="incentive-deduction">−$0.00</strong></div>
+                            </div>
+                        </div>
+                        <div class="incentive-result-image-wrap">
+                            <img class="incentive-result-image"
+                                 src="https://pbs.twimg.com/media/EYRw38XVcAAskyO?format=jpg&name=large"
+                                 alt="Original incentive surprise image">
+                            <img class="incentive-result-image"
+                                 src="https://c.tenor.com/jePjUkSpY3cAAAAd/tenor.gif"
+                                 alt="Animated incentive surprise GIF">
                         </div>
                     </div>
-                    <p class="incentive-formula">Formula: (Gross Margin × Total Worked Hours) × (Percentage ÷ 100) × 75, less 20%.</p>
-                    <button type="button" class="incentive-reset" id="incentive-reset">Reset</button>
+                    <div class="incentive-footer">
+                        <button type="button" class="incentive-reset" id="incentive-reset">Reset</button>
+                        <button type="button" class="incentive-close" onclick="closePopup()">Close</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2340,12 +2946,70 @@
                 document.getElementById('incentive-times-75').textContent = money(multiplied, 'USD');
                 document.getElementById('incentive-deduction').textContent = '−' + money(deduction, 'USD');
                 document.getElementById('incentive-final').textContent = money(incentive, 'INR');
+
+                const resultRow = document.querySelector('#incentive .incentive-result-row');
+                const surpriseImage = document.querySelector('#incentive .incentive-result-image-wrap');
+                if (resultRow && surpriseImage) {
+                    const shouldReveal = incentive > 0;
+                    const wasRevealed = resultRow.classList.contains('has-surprise');
+                    resultRow.classList.toggle('has-surprise', shouldReveal);
+                    surpriseImage.setAttribute('aria-hidden', String(!shouldReveal));
+                    if (shouldReveal && !wasRevealed) {
+                        surpriseImage.style.animation = 'none';
+                        void surpriseImage.offsetWidth;
+                        surpriseImage.style.animation = '';
+                    }
+                }
             }
-            ids.forEach(id => document.getElementById(id).addEventListener('input', calculateIncentive));
+            ids.forEach(id => { const field = document.getElementById(id); field.addEventListener('input', calculateIncentive); field.addEventListener('change', calculateIncentive); });
             document.getElementById('incentive-reset').addEventListener('click', () => {
                 ids.forEach(id => document.getElementById(id).value = '');
+                document.querySelectorAll('#incentive .incentive-option').forEach(option => option.setAttribute('aria-selected', 'false'));
+                document.getElementById('incentive-select-wrap')?.classList.remove('is-open');
+                document.getElementById('incentive-percent-trigger')?.setAttribute('aria-expanded', 'false');
                 calculateIncentive();
             });
+            const percentWrap = document.getElementById('incentive-select-wrap');
+            const percentTrigger = document.getElementById('incentive-percent-trigger');
+            const percentField = document.getElementById('incentive-percent');
+            const percentMenu = document.getElementById('incentive-percent-menu');
+            if (percentWrap && percentTrigger && percentField && percentMenu) {
+                const closePercentMenu = () => {
+                    percentWrap.classList.remove('is-open');
+                    percentTrigger.setAttribute('aria-expanded', 'false');
+                };
+                const syncSelectedOption = () => {
+                    percentMenu.querySelectorAll('.incentive-option').forEach(option => {
+                        option.setAttribute('aria-selected', String(Number(option.dataset.value) === Number(percentField.value) && percentField.value !== ''));
+                    });
+                };
+                percentTrigger.addEventListener('click', () => {
+                    const willOpen = !percentWrap.classList.contains('is-open');
+                    percentWrap.classList.toggle('is-open', willOpen);
+                    percentTrigger.setAttribute('aria-expanded', String(willOpen));
+                    if (willOpen) {
+                        syncSelectedOption();
+                        const selected = percentMenu.querySelector('[aria-selected="true"]');
+                        if (selected) selected.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+                percentMenu.querySelectorAll('.incentive-option').forEach(option => {
+                    option.setAttribute('aria-selected', 'false');
+                    option.addEventListener('click', () => {
+                        percentField.value = option.dataset.value;
+                        percentField.dispatchEvent(new Event('input', { bubbles: true }));
+                        syncSelectedOption();
+                        closePercentMenu();
+                    });
+                });
+                percentField.addEventListener('input', syncSelectedOption);
+                document.addEventListener('click', event => {
+                    if (!percentWrap.contains(event.target)) closePercentMenu();
+                });
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') closePercentMenu();
+                });
+            }
             calculateIncentive();
         })();
 
