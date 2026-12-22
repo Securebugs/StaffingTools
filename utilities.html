@@ -1765,6 +1765,23 @@
             background: #343434;
         }
 
+
+
+        /* Keep the gold outer border visible around Percentage in dark mode. */
+        [data-theme="dark"] #incentive #incentive-percent,
+        [data-theme="dark"] #incentive #incentive-percent-trigger {
+            border: 1.5px solid transparent !important;
+            background:
+                linear-gradient(#2a2a2a, #2a2a2a) padding-box,
+                linear-gradient(115deg, #d4a017, #f5c542, #b8860b) border-box !important;
+            color: #fff !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] #incentive #incentive-percent::placeholder {
+            color: #aaa;
+            opacity: 1;
+        }
+
 </style>
 </head>
 <body>
@@ -2950,7 +2967,7 @@
                 const resultRow = document.querySelector('#incentive .incentive-result-row');
                 const surpriseImage = document.querySelector('#incentive .incentive-result-image-wrap');
                 if (resultRow && surpriseImage) {
-                    const shouldReveal = incentive > 0;
+                    const shouldReveal = incentive > 0 && incentive <= 20000;
                     const wasRevealed = resultRow.classList.contains('has-surprise');
                     resultRow.classList.toggle('has-surprise', shouldReveal);
                     surpriseImage.setAttribute('aria-hidden', String(!shouldReveal));
