@@ -1938,6 +1938,60 @@
             color: #f1f1f1;
         }
 
+
+
+        /* AI Chat layout: keep the composer and thinking indicator pinned to the modal footer.
+           The message history is the only scrollable region. */
+        #services-popup .popup-content {
+            height: min(820px, calc(100dvh - 28px));
+            max-height: calc(100dvh - 28px);
+            min-height: 0;
+        }
+        #services-popup .popup-body {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+            padding: 14px 18px 12px;
+        }
+        #services-popup .ai-chat-container {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            min-height: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        #services-popup .AIChatBox {
+            flex: 1 1 auto;
+            min-height: 0;
+            margin-bottom: 10px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+        #services-popup .ai-chat-footer {
+            flex: 0 0 auto;
+            position: relative;
+            z-index: 2;
+            padding-top: 8px;
+            background: var(--light-color);
+        }
+        [data-theme="dark"] #services-popup .ai-chat-footer {
+            background: #1a1a1a;
+        }
+        #services-popup .AIInputContainer { flex: 0 0 auto; margin-top: 0; }
+        #services-popup .AILoading { flex: 0 0 auto; min-height: 38px; padding: 7px 8px 2px; }
+        @media (max-width: 768px) {
+            #services-popup .popup-content {
+                width: 96vw;
+                height: calc(100dvh - 20px);
+                max-height: calc(100dvh - 20px);
+            }
+            #services-popup .popup-body { padding: 10px; }
+            #services-popup .AIChatBox { min-height: 0; padding: 10px; }
+            #services-popup .ai-chat-footer { padding-top: 7px; }
+        }
 </style>
 </head>
 <body>
@@ -2138,17 +2192,18 @@
                     <div class="AIChatBox" id="AIChatBox">
                         <!-- Chat messages will appear here -->
                     </div>
-                    <!-- Input Container -->
-                    <div class="AIInputContainer">
-                        <input type="text" id="AIUserInput" class="AIInput" placeholder="Type your question here..." disabled>
-                        <button id="AISendButton" class="AISendButton" disabled>
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                    <!-- Loading Icon -->
-                    <div id="AILoading" class="AILoading" style="display: none;">
-                        <i class="fas fa-circle-notch fa-spin"></i> Assistant is thinking
-                        <span class="AI-welcome-dots"><span></span><span></span><span></span></span>
+                    <!-- Persistent AI chat footer: input and loading state never scroll away. -->
+                    <div class="ai-chat-footer">
+                        <div class="AIInputContainer">
+                            <input type="text" id="AIUserInput" class="AIInput" placeholder="Type your question here..." disabled>
+                            <button id="AISendButton" class="AISendButton" disabled>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div id="AILoading" class="AILoading" style="display: none;">
+                            <i class="fas fa-circle-notch fa-spin"></i> Assistant is thinking
+                            <span class="AI-welcome-dots"><span></span><span></span><span></span></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2742,30 +2797,49 @@
             });
         }
 
-        // Email form functionality
+        // Email form functionality: the Apps Script backend performs the authoritative duplicate check.
         const emailForm = document.getElementById('emailForm');
         if (emailForm) {
             emailForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                const submitButton = emailForm.querySelector('button[type="submit"]');
+                const originalButtonHTML = submitButton ? submitButton.innerHTML : '';
                 const formData = new FormData(emailForm);
                 const url = 'https://script.google.com/macros/s/AKfycbzd19Lr4aju-TLwqwLiCel6o0aLpUnOsbm2CqQTktBtavYktq6lF0l27iD7Hnqd912JOw/exec';
+                if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Checking...'; }
 
                 try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        body: formData
-                    });
+                    const response = await fetch(url, { method: 'POST', body: formData });
+                    const raw = await response.text();
+                    let result = null;
+                    try { result = JSON.parse(raw); } catch (_) {}
 
-                    if (response.ok) {
+                    if (!response.ok) {
+                        if ((result && (result.error === 'Duplicate email found' || result.code === 'EMAIL_ALREADY_SUBMITTED' || result.status === 'duplicate')) || /duplicate email found|already submitted/i.test(raw)) {
+                            alert('Your email has already been submitted.');
+                            return;
+                        }
+                        throw new Error((result && result.error) || ('Server returned ' + response.status));
+                    }
+                    if (result && (result.status === 'duplicate' || result.duplicate === true || result.code === 'EMAIL_ALREADY_SUBMITTED')) {
+                        alert('Your email has already been submitted.');
+                    } else if (result && result.success === false) {
+                        alert(result.message || 'Failed to submit email.');
+                    } else if (result && result.success === true) {
+                        alert(result.message || 'Email submitted successfully!');
+                        emailForm.reset();
+                    } else if (/already submitted|email exists|duplicate/i.test(raw)) {
+                        alert('Your email has already been submitted.');
+                    } else {
+                        // Keep compatibility with the existing Apps Script text response.
                         alert('Email submitted successfully!');
                         emailForm.reset();
-                    } else {
-                        console.error('Server Error:', response.statusText);
-                        alert('Failed to submit email.');
                     }
                 } catch (error) {
-                    console.error('Client Error:', error);
-                    alert('An error occurred while submitting the form.');
+                    console.error('Email submission error:', error);
+                    alert('An error occurred while submitting the form. Please try again.');
+                } finally {
+                    if (submitButton) { submitButton.disabled = false; submitButton.innerHTML = originalButtonHTML; }
                 }
             });
         }
@@ -2798,6 +2872,7 @@
                     'Do not identify yourself as Nemotron, NVIDIA, or any underlying model/provider. The underlying model is only the engine powering this chatbot.',
                     'Help with US staffing, recruitment, candidate sourcing, Boolean search strings, job descriptions, resumes, submissions, client communication, and general questions.',
                     'This chatbot is TEXT-ONLY. Image creation, image editing, image generation, video creation, and video generation are disabled. Never call, request, enable, or attempt any image/video generation tool or API. If a user asks for an image or video to be created, politely explain that this portal supports text responses only.',
+                    'Whenever the user shares a Job Description (JD), create a focused, recruiter-friendly Boolean search string suitable for LinkedIn Recruiter. Include relevant job-title variations such as Senior, Sr., Lead, Principal, and Staff wherever appropriate. Include only the most relevant mandatory technical skills, platforms, tools, and domain keywords. Include relevant industry, client, or company names in an OR group only when useful for finding candidates with the required domain experience. Prioritize must-have skills and avoid generic keywords. Never include location, city, state, country, remote/on-site/hybrid status, visa, work authorization, rate, driver license (DL), LinkedIn profile/account requirements, or other administrative details from the JD unless the user specifically asks. Keep Boolean syntax simple and readable: use single-level parenthetical OR groups connected with AND; do not use nested or double parentheses such as ((...)). Do not wrap Boolean output in Markdown code fences and never display the words text or ``` as wrappers. If the user says Title only, provide only job-title variations. If the user says Keep short, use only the most important titles and mandatory skills. If the user asks to add a specific title, skill, or company, modify the existing Boolean accordingly without unnecessarily changing the rest. For JD-to-Boolean requests, output only the final Boolean string, with no explanation unless asked.',
                     'When presenting structured comparisons or datasets, use a Markdown table with a header row and separator row. Keep table cells concise.',
                     'Be professional, accurate, concise, and helpful. Never claim to be a human.'
                 ].join(' ')
@@ -2993,6 +3068,11 @@
             }
 
             function parseRichText(rawText) {
+                // Remove an outer Markdown code fence (including ```text) so the
+                // chatbot displays only the actual Boolean/search content.
+                rawText = String(rawText || '').trim();
+                rawText = rawText.replace(/^```(?:[a-zA-Z0-9_-]+)?\\s*\\n?/, '');
+                rawText = rawText.replace(/\\n?```\\s*$/, '');
                 // Escape model output before adding safe formatting markup.
                 let response = escapeHTML(rawText);
                 response = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
