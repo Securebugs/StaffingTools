@@ -376,38 +376,315 @@
             border-color: #444;
         }
         
-        .AIMessage {
-            margin-bottom: 10px;
-            padding: 10px;
-            border-radius: 5px;
+        #services-popup .AIMessage {
             position: relative;
+            width: fit-content;
+            max-width: min(86%, 820px);
+            margin: 13px 0;
+            padding: 13px 15px 11px;
+            border-radius: 18px;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            box-shadow: 0 5px 18px rgba(20, 32, 65, .07);
+            animation: aiBubbleIn .22s ease-out both;
         }
-        
-        .AIUserMessage {
-            background: var(--primary-color);
-            color: white;
-            margin-left: 20%;
+        #services-popup .AIUserMessage {
+            margin-left: auto;
+            margin-right: 2px;
+            color: #fff;
+            background: linear-gradient(135deg, #4361ee, #5b45c8);
+            border: 1px solid rgba(255,255,255,.16);
+            border-bottom-right-radius: 6px;
         }
-        
-        .AIBotMessage {
-            background: #e9ecef;
-            color: var(--dark-color);
-            margin-right: 20%;
+        #services-popup .AIBotMessage {
+            margin-left: 2px;
+            margin-right: auto;
+            color: #202638;
+            background: linear-gradient(145deg, #ffffff, #f1f4fa);
+            border: 1px solid #e1e6f0;
+            border-bottom-left-radius: 6px;
         }
-        
-        [data-theme="dark"] .AIBotMessage {
-            background: #3a3a3a;
-            color: #ffffff;
+        [data-theme="dark"] #services-popup .AIBotMessage {
+            color: #eef2ff;
+            background: linear-gradient(145deg, #292f3b, #222833);
+            border-color: #3d4655;
         }
-        
-        .AICopyIcon {
-            position: absolute;
-            top: 5px;
-            right: 5px;
+        [data-theme="dark"] #services-popup .AIUserMessage {
+            color: #fff;
+            background: linear-gradient(135deg, #4057d6, #6741a5);
+        }
+        #services-popup .AIMessageContent > :first-child { margin-top: 0; }
+        #services-popup .AIMessageContent > :last-child { margin-bottom: 0; }
+        #services-popup .AIMessageActions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 9px;
+        }
+        #services-popup .AIMessageActions.top {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+        #services-popup .AIMessageActions.bottom { margin-top: 10px; }
+        #services-popup .AICopyIcon,
+        #services-popup .AIEditIcon {
+            width: 29px;
+            height: 27px;
+            min-width: 29px;
+            min-height: 27px;
+            padding: 0;
+            border: 1px solid rgba(110, 125, 155, .22);
+            border-radius: 8px;
+            background: rgba(255,255,255,.62);
+            color: #58647a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            color: #6c757d;
+            font-size: 12px;
+            line-height: 1;
+            transition: transform .16s ease, background .16s ease, color .16s ease;
         }
-        
+        #services-popup .AIUserMessage .AICopyIcon,
+        #services-popup .AIUserMessage .AIEditIcon {
+            color: #fff;
+            background: rgba(255,255,255,.15);
+            border-color: rgba(255,255,255,.28);
+        }
+        #services-popup .AIEditIcon:hover,
+        #services-popup .AICopyIcon:hover {
+            transform: translateY(-1px);
+            background: rgba(67,97,238,.12);
+            color: #334bd1;
+        }
+        #services-popup .AIUserMessage .AIEditIcon:hover,
+        #services-popup .AIUserMessage .AICopyIcon:hover {
+            background: rgba(255,255,255,.25);
+            color: #fff;
+        }
+        #services-popup .AIUserEditActions { margin-top: 6px; }
+        #services-popup .AIMessageEditor {
+            display: block;
+            width: 100%;
+            min-width: min(280px, 72vw);
+            min-height: 88px;
+            resize: vertical;
+            padding: 10px 12px;
+            border: 1px solid rgba(255,255,255,.48);
+            border-radius: 10px;
+            outline: none;
+            color: #172033;
+            background: #fff;
+            font: inherit;
+            line-height: 1.45;
+        }
+        #services-popup .AIMessageEditControls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 9px;
+        }
+        #services-popup .AIMessageEditControls button {
+            border: 0;
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #services-popup .AIEditCancel { color: #334155; background: #e8edf5; }
+        #services-popup .AIEditResend { color: #fff; background: #263fc3; }
+        [data-theme="dark"] #services-popup .AIMessageEditor {
+            color: #eef2ff;
+            background: #171d28;
+            border-color: #59657a;
+        }
+        [data-theme="dark"] #services-popup .AIEditCancel {
+            color: #e5eaf4;
+            background: #414b5d;
+        }
+        #services-popup .AICopyIcon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 30px;
+            min-height: 28px;
+            padding: 5px 9px;
+            border: 1px solid rgba(110, 125, 155, .22);
+            border-radius: 999px;
+            background: rgba(255,255,255,.62);
+            color: #58647a;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            transition: transform .16s ease, background .16s ease, color .16s ease;
+        }
+        #services-popup .AIUserMessage .AICopyIcon {
+            color: #fff;
+            background: rgba(255,255,255,.15);
+            border-color: rgba(255,255,255,.28);
+        }
+        #services-popup .AICopyIcon:hover {
+            transform: translateY(-1px);
+            background: rgba(67,97,238,.12);
+            color: #334bd1;
+        }
+        #services-popup .AIUserMessage .AICopyIcon:hover {
+            background: rgba(255,255,255,.25);
+            color: #fff;
+        }
+        [data-theme="dark"] #services-popup .AICopyIcon {
+            color: #dbe4ff;
+            background: rgba(12,16,24,.42);
+            border-color: rgba(180,190,210,.2);
+        }
+        /* Message action icons stay inside each chat bubble and remain visually subtle. */
+        #services-popup .AIMessage {
+            padding-top: 39px !important;
+            padding-bottom: 13px !important;
+        }
+        #services-popup .AIMessageActions {
+            position: absolute !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 3px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            z-index: 2;
+        }
+        #services-popup .AIMessageActionsTop {
+            top: 6px !important;
+            right: 8px !important;
+        }
+        #services-popup .AIMessageActionsBottom {
+            right: 8px !important;
+            bottom: 5px !important;
+        }
+        #services-popup .AIMessage:has(.AIMessageActionsBottom) {
+            padding-bottom: 39px !important;
+        }
+        #services-popup .AICopyIcon,
+        #services-popup .AIEditIcon {
+            width: 25px !important;
+            height: 24px !important;
+            min-width: 25px !important;
+            min-height: 24px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+            color: #73809a !important;
+            box-shadow: none !important;
+            font-size: 11px !important;
+            opacity: .78;
+        }
+        #services-popup .AIUserMessage .AICopyIcon,
+        #services-popup .AIUserMessage .AIEditIcon {
+            color: rgba(255,255,255,.88) !important;
+            background: transparent !important;
+            border: 0 !important;
+        }
+        #services-popup .AICopyIcon:hover,
+        #services-popup .AIEditIcon:hover {
+            opacity: 1;
+            background: rgba(100,116,139,.13) !important;
+            color: #3448a5 !important;
+            transform: none !important;
+        }
+        #services-popup .AIUserMessage .AICopyIcon:hover,
+        #services-popup .AIUserMessage .AIEditIcon:hover {
+            color: #fff !important;
+            background: rgba(255,255,255,.16) !important;
+        }
+        #services-popup .AIMessageEditor {
+            margin-top: 0;
+        }
+
+        /* ChatGPT-style message actions: outside the bubble, not over message text. */
+        #services-popup .AIMessage {
+            position: relative !important;
+            padding: 13px 15px 11px !important;
+            margin-top: 38px !important;
+            margin-bottom: 38px !important;
+        }
+        #services-popup .AIMessageActions {
+            position: absolute !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            z-index: 2;
+        }
+        #services-popup .AIMessageActionsTop {
+            top: -29px !important;
+            right: 5px !important;
+        }
+        #services-popup .AIMessageActionsBottom {
+            right: 5px !important;
+            bottom: -29px !important;
+        }
+        #services-popup .AIMessage:has(.AIMessageActionsBottom) {
+            padding-bottom: 11px !important;
+        }
+        #services-popup .AICopyIcon,
+        #services-popup .AIEditIcon {
+            width: 24px !important;
+            height: 22px !important;
+            min-width: 24px !important;
+            min-height: 22px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 5px !important;
+            background: transparent !important;
+            color: #8791a3 !important;
+            box-shadow: none !important;
+            font-size: 11px !important;
+            opacity: .85;
+            cursor: pointer;
+        }
+        #services-popup .AIUserMessage .AICopyIcon,
+        #services-popup .AIUserMessage .AIEditIcon {
+            color: #68758c !important;
+            background: transparent !important;
+        }
+        #services-popup .AICopyIcon:hover,
+        #services-popup .AIEditIcon:hover {
+            opacity: 1;
+            color: #3448a5 !important;
+            background: rgba(100,116,139,.10) !important;
+            transform: none !important;
+        }
+        [data-theme="dark"] #services-popup .AICopyIcon,
+        [data-theme="dark"] #services-popup .AIEditIcon {
+            color: #aab4c6 !important;
+        }
+        @media (max-width: 640px) {
+            #services-popup .AIMessage {
+                margin-top: 36px !important;
+                margin-bottom: 36px !important;
+            }
+            #services-popup .AIMessageActionsTop { top: -27px !important; }
+            #services-popup .AIMessageActionsBottom { bottom: -27px !important; }
+        }
+        @keyframes aiBubbleIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 640px) {
+            #services-popup .AIMessage { max-width: 94%; padding: 11px 12px 10px; }
+        }
+
         .AIInputContainer {
             display: flex;
             gap: 10px;
@@ -442,6 +719,24 @@
             text-align: center;
             padding: 10px;
             color: var(--primary-color);
+        }
+
+        #services-popup .AI-code-block {
+            margin: 10px 0;
+            padding: 14px 16px;
+            border: 1px solid #d6dbe3;
+            border-radius: 8px;
+            background: #f4f6f9;
+            color: #172033;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+            font: 0.92rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        [data-theme="dark"] #services-popup .AI-code-block {
+            background: #20242b;
+            border-color: #444b56;
+            color: #f3f4f6;
         }
 
         /* Animated welcome state shown whenever a fresh chat is opened. */
@@ -2870,9 +3165,12 @@
                     'You were created by Nandan Thakur.',
                     'If someone asks your name, introduce yourself as: "I am the US Staffing Tool Chatbot, created by Nandan Thakur."',
                     'Do not identify yourself as Nemotron, NVIDIA, or any underlying model/provider. The underlying model is only the engine powering this chatbot.',
+                    'Your primary specialization is US staffing and recruitment, but you are also a capable general-purpose assistant. Answer any safe, reasonable question across literature, books, education, technology, history, writing, everyday knowledge, and other topics. Do not restrict answers to staffing or redirect unrelated questions back to recruitment.',
+                    'For general knowledge requests, provide a direct, useful answer using your existing knowledge. Never say you lack access to a database or that a topic is outside your specialization when you can reasonably answer from general knowledge. If the user asks for a list, provide the requested number of items. If the user asks for a table, use a Markdown table with the requested columns. Be transparent only when a fact is genuinely uncertain; do not invent details.',
+                    'Example: If asked to provide 10 Hindi novels and their writers in a table, give 10 relevant Hindi novels with their authors in a Markdown table instead of refusing or asking for a staffing-related request.',
                     'Help with US staffing, recruitment, candidate sourcing, Boolean search strings, job descriptions, resumes, submissions, client communication, and general questions.',
                     'This chatbot is TEXT-ONLY. Image creation, image editing, image generation, video creation, and video generation are disabled. Never call, request, enable, or attempt any image/video generation tool or API. If a user asks for an image or video to be created, politely explain that this portal supports text responses only.',
-                    'Whenever the user shares a Job Description (JD), create a focused, recruiter-friendly Boolean search string suitable for LinkedIn Recruiter. Include relevant job-title variations such as Senior, Sr., Lead, Principal, and Staff wherever appropriate. Include only the most relevant mandatory technical skills, platforms, tools, and domain keywords. Include relevant industry, client, or company names in an OR group only when useful for finding candidates with the required domain experience. Prioritize must-have skills and avoid generic keywords. Never include location, city, state, country, remote/on-site/hybrid status, visa, work authorization, rate, driver license (DL), LinkedIn profile/account requirements, or other administrative details from the JD unless the user specifically asks. Keep Boolean syntax simple and readable: use single-level parenthetical OR groups connected with AND; do not use nested or double parentheses such as ((...)). Do not wrap Boolean output in Markdown code fences and never display the words text or ``` as wrappers. If the user says Title only, provide only job-title variations. If the user says Keep short, use only the most important titles and mandatory skills. If the user asks to add a specific title, skill, or company, modify the existing Boolean accordingly without unnecessarily changing the rest. For JD-to-Boolean requests, output only the final Boolean string, with no explanation unless asked.',
+                    "Whenever I provide a Job Description (JD), analyze it carefully and create a professional, accurate, recruiter-friendly Boolean search string that I can directly copy and use in LinkedIn Recruiter. Your goal is to identify the most relevant candidates based on the actual requirements of the JD, not simply copy every keyword from it.\n\n1. Job Title Variations: Start by identifying the most appropriate job titles based on the actual responsibilities and technical requirements. Include relevant variations such as Senior, Sr., Lead, Principal, Staff, and other appropriate seniority levels. For example, if the position is for a Project Manager, include \"Project Manager\", \"Senior Project Manager\", \"Sr. Project Manager\", \"Lead Project Manager\", \"Technical Project Manager\", and other genuinely relevant titles. Do not add unrelated titles just to make the Boolean longer. Include alternative titles candidates commonly use on their resumes and LinkedIn profiles.\n\n2. Mandatory Technical Skills: Identify the most important mandatory technologies, platforms, programming languages, tools, frameworks, certifications, and technical skills. Include these in separate AND groups, using OR between equivalent or alternative keywords. Prioritize critical requirements and avoid adding too many optional or unrelated technologies that could unnecessarily restrict the search.\n\n3. Industry and Domain Experience: If the JD requires experience in a particular industry or domain, such as Banking, Healthcare, Healthcare Payer, Insurance, Retail, Telecom, Pharmaceutical, Manufacturing, Government, or Financial Services, include the relevant domain keywords. When useful, include relevant client and company names in the same OR group to identify candidates with direct industry experience. For example, for Banking, relevant company names could include JPMorgan Chase, Bank of America, Wells Fargo, Citi, Goldman Sachs, Morgan Stanley, and other relevant financial institutions. Do not add company names that are unrelated to the target industry.\n\n4. Strict Double-Quotation Formatting: Every keyword or phrase containing a space must always be enclosed in double quotation marks. Any keyword containing special characters, hyphens, slashes, or symbols must also be enclosed in double quotation marks. Single-word keywords without special characters should not have unnecessary quotation marks. For example, use \"Project Manager\", \"Senior Software Engineer\", \"Data Engineering\", \"RSA Authentication Manager\", \"High Availability\", \"Post-Adoption\", \"C++\", \"C#\", \"Node.js\", and \"CI/CD\" with double quotation marks where applicable. Never leave multi-word phrases unquoted. Do not put quotation marks around individual single-word terms such as Java, Python, Healthcare, Banking, Scrum, or ServiceNow unless required by the syntax.\n\n5. Correct Boolean Structure: Use OR between alternative job titles, equivalent technologies, synonyms, company names, and related keywords within the same category. Use AND between different mandatory requirement categories. Put related alternatives inside parentheses. A standalone phrase can be placed in double quotation marks without unnecessary parentheses. Ensure that the Boolean logic is balanced, properly grouped, and does not accidentally exclude qualified candidates.\n\n6. Search Optimization: Keep the Boolean focused, concise, and practical for LinkedIn Recruiter. Prioritize the most important requirements rather than including every sentence from the JD. Do not overcomplicate the search with excessive keywords. Avoid adding generic terms that do not improve candidate relevance. Do not include location, visa status, work authorization, pay rate, availability, interview process, or other administrative details unless I specifically ask you to include them.\n\n7. Follow My Instructions Precisely: If I say \"Title Only\", provide only relevant job-title variations with Senior, Sr., Lead, Principal, and other appropriate levels. If I say \"Keep Short\", provide a shorter Boolean containing only the most important titles and mandatory skills. If I say \"Add Company Names\", add relevant companies in an OR group. If I say \"Add Healthcare\" or specify another domain, include the appropriate industry keywords. If I ask you to add a specific title, technology, company, or skill, update the existing Boolean without unnecessarily changing its structure or removing relevant keywords.\n\n8. Output Format: By default, provide only one final Boolean search string inside a copy-ready code block. Do not provide lengthy explanations, multiple versions, screening questions, or additional descriptions unless I specifically request them. Before providing the final answer, verify that all multi-word phrases and special-character keywords are correctly enclosed in double quotation marks, all parentheses are balanced, and the AND/OR operators are logically correct.\n\nMandatory Formatting Example:\nCorrect: (\"Product Owner\" OR \"ServiceNow Product Owner\" OR \"Senior Product Owner\" OR \"Lead Product Owner\" OR \"Principal Product Owner\" OR \"Customer Success Product Owner\") AND (ServiceNow OR \"ServiceNow ITSM\" OR \"ServiceNow CSM\" OR \"ServiceNow CRM\") AND (Scrum OR \"Certified Scrum Product Owner\") AND (\"Post-Adoption\" OR Adoption OR \"Account Management\" OR \"Customer Adoption\") AND \"Microsoft Office Suite\" AND Healthcare\n\nIncorrect: (Product Owner OR ServiceNow Product Owner OR Senior Product Owner OR Lead Product Owner OR Principal Product Owner OR Customer Success Product Owner) AND (ServiceNow OR ServiceNow ITSM OR ServiceNow CSM OR ServiceNow CRM) AND (Scrum OR Certified Scrum Product Owner) AND (Post-Adoption OR Adoption OR Account Management OR Customer Adoption) AND (Microsoft Office Suite) AND (Healthcare)\n\nFinal instruction: Always follow the correct formatting example, not the incorrect example. Accuracy, relevant title variations, mandatory skills, appropriate domain keywords, and strict Boolean formatting are more important than making the search string unnecessarily long.\n\nAdditional exclusions: Do not include location, city, state, country, remote/on-site/hybrid status, visa, work authorization, rate, driver's license (DL), LinkedIn profile/account requirements, or other administrative details from the JD unless I specifically ask. Use simple single-level parentheses; never create nested or double-parenthesis structures such as ((...)).",
                     'When presenting structured comparisons or datasets, use a Markdown table with a header row and separator row. Keep table cells concise.',
                     'Be professional, accurate, concise, and helpful. Never claim to be a human.'
                 ].join(' ')
@@ -2964,13 +3262,76 @@
                 return clone.innerText || clone.textContent || '';
             }
 
-            function appendMessage(className, text, allowCopy = false) {
+            function appendMessage(className, text, conversationIndex = null) {
                 const message = document.createElement('div');
                 message.classList.add('AIMessage', className);
-                message.innerHTML = parseRichText(text);
+                if (conversationIndex !== null) message.dataset.conversationIndex = String(conversationIndex);
 
-                // Copy table as both rich HTML (for formatted pasting) and plain TSV.
-                message.querySelectorAll('.AI-table-copy').forEach(copyButton => {
+                const content = document.createElement('div');
+                content.className = 'AIMessageContent';
+                content.innerHTML = parseRichText(text);
+                message.appendChild(content);
+
+                const normalizedText = String(text || '').trim();
+                const isLongMessage = normalizedText.length >= 420 ||
+                    normalizedText.split(/\r?\n/).length >= 6;
+
+                const topActions = document.createElement('div');
+                topActions.className = 'AIMessageActions AIMessageActionsTop';
+
+                const makeIconButton = (iconClass, label, title) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = iconClass;
+                    button.setAttribute('aria-label', label);
+                    button.title = title;
+                    return button;
+                };
+
+                const copyButton = makeIconButton('AICopyIcon', 'Copy this message', 'Copy message');
+                copyButton.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+                copyButton.addEventListener('click', async () => {
+                    const copied = await copyRichContent(content, plainTextFromElement(content));
+                    copyButton.innerHTML = copied
+                        ? '<i class="fas fa-check" aria-hidden="true"></i>'
+                        : '<i class="fas fa-exclamation-circle" aria-hidden="true"></i>';
+                    copyButton.title = copied ? 'Copied' : 'Copy failed';
+                    setTimeout(() => {
+                        copyButton.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+                        copyButton.title = 'Copy message';
+                    }, 1600);
+                });
+                topActions.appendChild(copyButton);
+
+                if (className === 'AIUserMessage' && conversationIndex !== null) {
+                    const editButton = makeIconButton('AIEditIcon', 'Edit and resend this message', 'Edit and resend');
+                    editButton.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i>';
+                    editButton.addEventListener('click', () => beginMessageEdit(message, content, conversationIndex));
+                    topActions.appendChild(editButton);
+                }
+                message.appendChild(topActions);
+
+                if (isLongMessage) {
+                    const bottomActions = document.createElement('div');
+                    bottomActions.className = 'AIMessageActions AIMessageActionsBottom';
+                    const bottomCopy = makeIconButton('AICopyIcon', 'Copy this message', 'Copy message');
+                    bottomCopy.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+                    bottomCopy.addEventListener('click', async () => {
+                        const copied = await copyRichContent(content, plainTextFromElement(content));
+                        bottomCopy.innerHTML = copied
+                            ? '<i class="fas fa-check" aria-hidden="true"></i>'
+                            : '<i class="fas fa-exclamation-circle" aria-hidden="true"></i>';
+                        bottomCopy.title = copied ? 'Copied' : 'Copy failed';
+                        setTimeout(() => {
+                            bottomCopy.innerHTML = '<i class="fas fa-copy" aria-hidden="true"></i>';
+                            bottomCopy.title = 'Copy message';
+                        }, 1600);
+                    });
+                    message.appendChild(bottomActions);
+                    bottomActions.appendChild(bottomCopy);
+                }
+
+                content.querySelectorAll('.AI-table-copy').forEach(copyButton => {
                     copyButton.addEventListener('click', async () => {
                         const wrap = copyButton.closest('.AI-table-wrap');
                         const table = wrap?.querySelector('table');
@@ -2989,29 +3350,86 @@
                     });
                 });
 
-                if (allowCopy) {
-                    const copyIcon = document.createElement('button');
-                    copyIcon.type = 'button';
-                    copyIcon.className = 'fas fa-copy AICopyIcon';
-                    copyIcon.setAttribute('aria-label', 'Copy response with formatting');
-                    copyIcon.title = 'Copy response with formatting';
-                    copyIcon.addEventListener('click', async () => {
-                        const copied = await copyRichContent(message, plainTextFromElement(message));
-                        copyIcon.className = copied
-                            ? 'fas fa-check AICopyIcon'
-                            : 'fas fa-exclamation-circle AICopyIcon';
-                        copyIcon.title = copied ? 'Copied with formatting' : 'Copy failed';
-                        setTimeout(() => {
-                            copyIcon.className = 'fas fa-copy AICopyIcon';
-                            copyIcon.title = 'Copy response with formatting';
-                        }, 1600);
-                    });
-                    message.appendChild(copyIcon);
-                }
-
                 chatBox.appendChild(message);
                 chatBox.scrollTop = chatBox.scrollHeight;
                 return message;
+            }
+
+            function beginMessageEdit(message, content, conversationIndex) {
+                if (message.querySelector('.AIMessageEditor')) return;
+                const originalText = conversation[conversationIndex]?.content || plainTextFromElement(content);
+                const editor = document.createElement('textarea');
+                editor.className = 'AIMessageEditor';
+                editor.value = originalText;
+                editor.setAttribute('aria-label', 'Edit your message');
+
+                const controls = document.createElement('div');
+                controls.className = 'AIMessageEditControls';
+
+                const cancel = document.createElement('button');
+                cancel.type = 'button';
+                cancel.className = 'AIEditCancel';
+                cancel.textContent = 'Cancel';
+                cancel.addEventListener('click', () => {
+                    editor.remove();
+                    controls.remove();
+                    content.style.display = '';
+                });
+
+                const resend = document.createElement('button');
+                resend.type = 'button';
+                resend.className = 'AIEditResend';
+                resend.innerHTML = '<i class="fas fa-paper-plane" aria-hidden="true"></i> Resend';
+                resend.addEventListener('click', async () => {
+                    const revisedText = editor.value.trim();
+                    if (!revisedText) {
+                        editor.focus();
+                        return;
+                    }
+
+                    // Replace this prompt and discard later turns so the AI answers the corrected version.
+                    conversation.length = conversationIndex + 1;
+                    conversation[conversationIndex].content = revisedText;
+                    let next = message.nextElementSibling;
+                    while (next) {
+                        const remove = next;
+                        next = next.nextElementSibling;
+                        remove.remove();
+                    }
+
+                    content.innerHTML = parseRichText(revisedText);
+                    content.style.display = '';
+                    editor.remove();
+                    controls.remove();
+
+                    const input = document.getElementById('AIUserInput');
+                    const button = document.getElementById('AISendButton');
+                    const loader = document.getElementById('AILoading');
+                    input.disabled = true;
+                    button.disabled = true;
+                    loader.style.display = 'block';
+
+                    try {
+                        const answer = await fetchAppsScriptAIResponse(conversation);
+                        conversation.push({ role: 'assistant', content: answer });
+                        appendMessage('AIBotMessage', answer);
+                    } catch (error) {
+                        console.error('Apps Script AI Chat edit/resend error:', error);
+                        appendMessage('AIBotMessage', error.message || 'Sorry, I could not get a response. Please try again.');
+                    } finally {
+                        loader.style.display = 'none';
+                        input.disabled = false;
+                        button.disabled = false;
+                        input.focus();
+                    }
+                });
+
+                content.style.display = 'none';
+                message.appendChild(editor);
+                controls.append(cancel, resend);
+                message.appendChild(controls);
+                editor.focus();
+                editor.setSelectionRange(editor.value.length, editor.value.length);
             }
 
             async function sendMessage() {
@@ -3039,9 +3457,9 @@
                 button.disabled = true;
                 loader.style.display = 'block';
 
-                appendMessage('AIUserMessage', question);
                 input.value = '';
                 conversation.push({ role: 'user', content: question });
+                appendMessage('AIUserMessage', question, conversation.length - 1);
 
                 try {
                     const answer = await fetchAppsScriptAIResponse(conversation);
@@ -3068,11 +3486,14 @@
             }
 
             function parseRichText(rawText) {
-                // Remove an outer Markdown code fence (including ```text) so the
-                // chatbot displays only the actual Boolean/search content.
+                // Convert Markdown fenced blocks to styled code panels without displaying fence markers.
                 rawText = String(rawText || '').trim();
-                rawText = rawText.replace(/^```(?:[a-zA-Z0-9_-]+)?\\s*\\n?/, '');
-                rawText = rawText.replace(/\\n?```\\s*$/, '');
+                const codeBlocks = [];
+                rawText = rawText.replace(/```(?:[a-zA-Z0-9_-]+)?\s*\n?([\s\S]*?)```/g, function (_match, code) {
+                    const index = codeBlocks.push(code.replace(/^\n+|\n+$/g, '')) - 1;
+                    return '\n\n@@AI_CODE_BLOCK_' + index + '@@\n\n';
+                });
+
                 // Escape model output before adding safe formatting markup.
                 let response = escapeHTML(rawText);
                 response = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
@@ -3104,7 +3525,12 @@
 
                 return response.split(/\n{2,}/).map(part => {
                     const trimmed = part.trim();
-                    if (!trimmed || /^<(?:h3|ul|ol|div|table)/.test(trimmed)) return trimmed;
+                    const codeMatch = trimmed.match(/^@@AI_CODE_BLOCK_(\d+)@@$/);
+                    if (codeMatch) {
+                        const code = codeBlocks[Number(codeMatch[1])] || '';
+                        return '<pre class="AI-code-block"><code>' + escapeHTML(code) + '</code></pre>';
+                    }
+                    if (!trimmed || /^<(?:h3|ul|ol|div|table|pre)/.test(trimmed)) return trimmed;
                     return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
                 }).join('');
             }
